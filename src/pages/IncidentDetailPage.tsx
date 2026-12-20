@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
+import { AiAnalysis } from "../components/AiAnalysis";
 import { MediaGallery } from "../components/MediaGallery";
 import {
   ACTION_LABELS, formatDate, incidentsApi, STATUS_LABELS, TYPE_LABELS,
@@ -98,6 +99,7 @@ export function IncidentDetailPage() {
           <dl className="facts">
             <dt>Date de l'incident</dt><dd>{formatDate(i.occurredAt)}</dd>
             <dt>Déclarant</dt><dd>{i.reporter?.fullName ?? "—"}</dd>
+            <dt>Site</dt><dd>{i.siteId ? <Link to={`/incidents?siteId=${i.siteId}`}>{i.siteName ?? "Site"}</Link> : "—"}</dd>
             <dt>Lieu</dt><dd>{i.place || "—"}</dd>
             <dt>Position GPS</dt>
             <dd>
@@ -110,6 +112,8 @@ export function IncidentDetailPage() {
             </dd>
           </dl>
         </section>
+
+        <AiAnalysis incident={i} />
 
         <section className="card">
           <h2>Photos et note vocale</h2>

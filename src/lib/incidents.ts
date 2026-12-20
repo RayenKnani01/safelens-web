@@ -31,6 +31,7 @@ export interface Incident {
   location: { lat: number; lng: number } | null;
   place: string;
   siteId: string | null;
+  siteName?: string | null;
   reporter: UserRef | null;
   occurredAt: string;
   createdAt: string;
@@ -39,7 +40,53 @@ export interface Incident {
   media: MediaItem[];
   allowedTransitions: { to: IncidentStatus; commentRequired: boolean }[];
   canEdit: boolean;
+  aiDraft?: AiDraft;
 }
+
+export interface AiDetection { label: string; confidence: number; box?: number[] }
+
+export interface AiProposal {
+  title: string;
+  description: string;
+  type: IncidentType;
+  probability: number;
+  consequence: number;
+  risk_justification?: string;
+  hazards: string[];
+  actions: string[];
+  questions: string[];
+}
+
+export interface AiDraft {
+  status: "none" | "pending" | "done" | "failed" | "unavailable";
+  error: string | null;
+  detectionRan: boolean;
+  detections: AiDetection[];
+  proposal: AiProposal | null;
+  suggestedSeverity: Severity | null;
+  riskScore: number | null;
+  riskReason: string | null;
+  model: string | null;
+  generatedAt: string | null;
+  accepted: boolean;
+  acceptedFields?: string[];
+  analyzedMedia?: string[];
+}
+
+export interface SiteSummary {
+  siteId: string | null;
+  siteName: string | null;
+  total: number;
+  open: number;
+  toValidate: number;
+  criticalOpen: number;
+  maxOpenSeverity: Severity | null;
+}
+
+export const DETECTION_LABELS: Record<string, string> = {
+  person: "Personne", helmet: "Casque", no_helmet: "Sans casque", vest: "Gilet", no_vest: "Sans gilet",
+  fire: "Flammes", smoke: "Fumée", spill: "Déversement",
+};
 
 export interface Page<T> { items: T[]; total: number; page: number; limit: number }
 
@@ -76,7 +123,7 @@ export const formatDate = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export interface IncidentFilters {
-  status?: string; severity?: string; type?: string; q?: string; page?: number; limit?: number;
+  status?: string; severity?: string; type?: string; q?: string; siteId?: string; page?: number; limit?: number;
 }
 
 export const incidentsApi = {
@@ -86,6 +133,7 @@ export const incidentsApi = {
     return api<Page<Incident>>(`/incidents?${params}`);
   },
   get: (id: string) => api<Incident>(`/incidents/${id}`),
+  bySite: () => api<SiteSummary[]>(`/incidents/stats/by-site`),
   retranscribe: (id: string, mediaId: string) =>
     api<MediaItem>(`/incidents/${id}/media/${mediaId}/transcribe`, { method: "POST" }),
   transition: (id: string, to: IncidentStatus, comment?: string) =>
