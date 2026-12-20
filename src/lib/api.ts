@@ -71,6 +71,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
+/** Télécharge un fichier protégé (photo, audio) et renvoie une URL locale (blob:). */
+export async function apiBlobUrl(path: string): Promise<string> {
+  const token = tokenStore.get();
+  const res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (res.status === 401 && token) onUnauthorized();
+  if (!res.ok) throw new ApiError(res.status, `Fichier indisponible (${res.status})`);
+  return URL.createObjectURL(await res.blob());
+}
+
 export const authApi = {
   login: (email: string, password: string) =>
     api<{ accessToken: string }>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
