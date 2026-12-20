@@ -1,19 +1,26 @@
-import { useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./auth/AuthContext";
+import { RequireAuth } from "./auth/RequireAuth";
+import { Layout } from "./components/Layout";
+import { ComingSoon, DashboardPage } from "./pages/DashboardPage";
+import { LoginPage } from "./pages/LoginPage";
+import { UsersPage } from "./pages/UsersPage";
 
 export default function App() {
-  const [api, setApi] = useState("vérification…");
-
-  useEffect(() => {
-    fetch("/api/health")
-      .then((r) => r.json())
-      .then((d) => setApi(d.status === "ok" ? "connectée" : "erreur"))
-      .catch(() => setApi("injoignable"));
-  }, []);
-
   return (
-    <main style={{ fontFamily: "Inter, system-ui, sans-serif", padding: 32, color: "#0F1B2D" }}>
-      <h1 style={{ marginTop: 0 }}>SafeLens · Back-office HSE</h1>
-      <p>API : <strong>{api}</strong></p>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<RequireAuth><Layout /></RequireAuth>}>
+            <Route index element={<DashboardPage />} />
+            <Route path="incidents" element={<ComingSoon title="Incidents" sprint="Sprint 6" />} />
+            <Route path="actions" element={<ComingSoon title="Actions correctives" sprint="Sprint 6" />} />
+            <Route path="users" element={<RequireAuth roles={["admin"]}><UsersPage /></RequireAuth>} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
