@@ -8,6 +8,18 @@ export type IncidentType =
 
 export interface UserRef { id: string; fullName: string }
 
+export type TranscriptStatus = "none" | "pending" | "done" | "failed" | "unavailable";
+
+export interface MediaItem {
+  id: string;
+  kind: "photo" | "audio";
+  mimeType: string;
+  size: number;
+  createdAt: string;
+  url: string;
+  transcript: { status: TranscriptStatus; text: string; language: string | null; error: string | null };
+}
+
 export interface Incident {
   id: string;
   reference: string;
@@ -24,6 +36,7 @@ export interface Incident {
   createdAt: string;
   updatedAt: string;
   history: { at: string; by: UserRef | null; from: IncidentStatus | null; to: IncidentStatus; comment?: string }[];
+  media: MediaItem[];
   allowedTransitions: { to: IncidentStatus; commentRequired: boolean }[];
   canEdit: boolean;
 }
@@ -73,6 +86,8 @@ export const incidentsApi = {
     return api<Page<Incident>>(`/incidents?${params}`);
   },
   get: (id: string) => api<Incident>(`/incidents/${id}`),
+  retranscribe: (id: string, mediaId: string) =>
+    api<MediaItem>(`/incidents/${id}/media/${mediaId}/transcribe`, { method: "POST" }),
   transition: (id: string, to: IncidentStatus, comment?: string) =>
     api<Incident>(`/incidents/${id}/transitions`, { method: "POST", body: JSON.stringify({ to, comment }) }),
 };

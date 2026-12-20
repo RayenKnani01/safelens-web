@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
+import { MediaGallery } from "../components/MediaGallery";
 import {
   ACTION_LABELS, formatDate, incidentsApi, STATUS_LABELS, TYPE_LABELS,
   type Incident, type IncidentStatus,
@@ -19,6 +20,8 @@ export function IncidentDetailPage() {
     setError("");
     incidentsApi.get(id).then(setIncident).catch((e) => setError(e.message));
   }, [id]);
+
+  const refresh = useCallback(() => { incidentsApi.get(id).then(setIncident).catch(() => undefined); }, [id]);
 
   const run = async (to: IncidentStatus, text?: string) => {
     setBusy(true);
@@ -106,6 +109,11 @@ export function IncidentDetailPage() {
               ) : "—"}
             </dd>
           </dl>
+        </section>
+
+        <section className="card">
+          <h2>Photos et note vocale</h2>
+          <MediaGallery incidentId={i.id} media={i.media ?? []} onRefresh={refresh} />
         </section>
 
         <section className="card">
