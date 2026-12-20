@@ -3,6 +3,8 @@ import { AuthProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
 import { ComingSoon, DashboardPage } from "./pages/DashboardPage";
+import { IncidentDetailPage } from "./pages/IncidentDetailPage";
+import { IncidentsPage } from "./pages/IncidentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { UsersPage } from "./pages/UsersPage";
 
@@ -14,7 +16,8 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<DashboardPage />} />
-            <Route path="incidents" element={<ComingSoon title="Incidents" sprint="Sprint 6" />} />
+            <Route path="incidents" element={<IncidentsPage />} />
+            <Route path="incidents/:id" element={<IncidentDetailPage />} />
             <Route path="actions" element={<ComingSoon title="Actions correctives" sprint="Sprint 6" />} />
             <Route path="users" element={<RequireAuth roles={["admin"]}><UsersPage /></RequireAuth>} />
           </Route>
