@@ -5,7 +5,7 @@ import { ROLE_LABELS } from "../lib/api";
 export function Layout() {
   const { user, logout } = useAuth();
   if (!user) return null;
-  const initials = user.full_name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const initials = user.fullName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   return (
     <div className="shell">
@@ -23,7 +23,7 @@ export function Layout() {
           <div />
           <div className="user">
             <div className="user-text">
-              <strong>{user.full_name}</strong>
+              <strong>{user.fullName}</strong>
               <span className="badge">{ROLE_LABELS[user.role]}</span>
             </div>
             <div className="avatar">{initials}</div>

@@ -5,7 +5,7 @@ export function DashboardPage() {
   const { user } = useAuth();
   return (
     <div className="page">
-      <h1>Bonjour, {user?.full_name.split(" ")[0]}</h1>
+      <h1>Bonjour, {user?.fullName.split(" ")[0]}</h1>
       <p className="muted">Connecté en tant que {user && ROLE_LABELS[user.role]}. Les indicateurs arrivent au Sprint 7.</p>
       <div className="kpis">
         {["Incidents ouverts", "En attente de validation", "Actions en retard", "Jours sans accident"].map((k) => (

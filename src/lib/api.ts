@@ -4,13 +4,13 @@ const TOKEN_KEY = "safelens.token";
 export type Role = "inspector" | "supervisor" | "hse_manager" | "admin" | "viewer";
 
 export interface User {
-  id: number;
-  full_name: string;
+  id: string;
+  fullName: string;
   email: string;
   role: Role;
-  site_id: number | null;
+  siteId: string | null;
   language: string;
-  is_active: boolean;
+  isActive: boolean;
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -61,9 +61,10 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     let detail = `Erreur ${res.status}`;
     try {
+      // NestJS : { statusCode, message, error } — message peut être une liste (validation)
       const body = await res.json();
-      if (typeof body.detail === "string") detail = body.detail;
-      else if (Array.isArray(body.detail)) detail = body.detail.map((d: { msg: string }) => d.msg).join(", ");
+      if (typeof body.message === "string") detail = body.message;
+      else if (Array.isArray(body.message)) detail = body.message.join(", ");
     } catch { /* corps non JSON */ }
     throw new ApiError(res.status, detail);
   }
@@ -72,14 +73,14 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const authApi = {
   login: (email: string, password: string) =>
-    api<{ access_token: string }>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+    api<{ accessToken: string }>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   me: () => api<User>("/auth/me"),
 };
 
 export const usersApi = {
   list: () => api<User[]>("/users"),
-  create: (body: { full_name: string; email: string; password: string; role: Role }) =>
+  create: (body: { fullName: string; email: string; password: string; role: Role }) =>
     api<User>("/users", { method: "POST", body: JSON.stringify(body) }),
-  update: (id: number, body: Partial<Pick<User, "role" | "is_active">>) =>
+  update: (id: string, body: Partial<Pick<User, "role" | "isActive">>) =>
     api<User>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
 };

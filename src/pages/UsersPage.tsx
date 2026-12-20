@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ROLE_LABELS, usersApi, type Role, type User } from "../lib/api";
 
 const ROLES = Object.keys(ROLE_LABELS) as Role[];
-const EMPTY = { full_name: "", email: "", password: "", role: "inspector" as Role };
+const EMPTY = { fullName: "", email: "", password: "", role: "inspector" as Role };
 
 export function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -28,7 +28,7 @@ export function UsersPage() {
     }
   };
 
-  const update = async (u: User, patch: Partial<Pick<User, "role" | "is_active">>) => {
+  const update = async (u: User, patch: Partial<Pick<User, "role" | "isActive">>) => {
     setError("");
     try {
       const updated = await usersApi.update(u.id, patch);
@@ -44,7 +44,7 @@ export function UsersPage() {
       {error && <div className="alert" role="alert">{error}</div>}
 
       <form className="card form-row" onSubmit={create}>
-        <input placeholder="Nom complet" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+        <input placeholder="Nom complet" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
         <input placeholder="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <input placeholder="Mot de passe (8+)" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
@@ -59,7 +59,7 @@ export function UsersPage() {
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
-                <td>{u.full_name}</td>
+                <td>{u.fullName}</td>
                 <td className="muted">{u.email}</td>
                 <td>
                   <select value={u.role} onChange={(e) => update(u, { role: e.target.value as Role })}>
@@ -67,8 +67,8 @@ export function UsersPage() {
                   </select>
                 </td>
                 <td>
-                  <button className={`pill ${u.is_active ? "ok" : "off"}`} onClick={() => update(u, { is_active: !u.is_active })}>
-                    {u.is_active ? "Actif" : "Désactivé"}
+                  <button className={`pill ${u.isActive ? "ok" : "off"}`} onClick={() => update(u, { isActive: !u.isActive })}>
+                    {u.isActive ? "Actif" : "Désactivé"}
                   </button>
                 </td>
               </tr>

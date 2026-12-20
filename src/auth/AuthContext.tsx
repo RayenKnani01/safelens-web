@@ -29,8 +29,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logout]);
 
   const login = async (email: string, password: string) => {
-    const { access_token } = await authApi.login(email, password);
-    tokenStore.set(access_token);
+    const { accessToken } = await authApi.login(email, password);
+    tokenStore.set(accessToken);
     const me = await authApi.me();
     if (!WEB_ROLES.includes(me.role)) {
       tokenStore.clear();
