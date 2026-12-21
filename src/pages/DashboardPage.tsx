@@ -5,12 +5,22 @@ import { SitesMap } from "../components/SitesMap";
 import { ROLE_LABELS } from "../lib/api";
 import { incidentsApi, SEVERITY_LABELS, type SiteSummary } from "../lib/incidents";
 import { sitesApi, type Site } from "../lib/sites";
+import { statsApi, type StatsOverview } from "../lib/stats";
+import { ActionsDonut, DetectionsList, TrendChart, TypeChart } from "../components/HseCharts";
 
 export function DashboardPage() {
   const { user } = useAuth();
   const [sites, setSites] = useState<Site[]>([]);
   const [summary, setSummary] = useState<SiteSummary[] | null>(null);
   const [error, setError] = useState("");
+  const [months, setMonths] = useState(6);
+  const [statsSite, setStatsSite] = useState("");
+  const [stats, setStats] = useState<StatsOverview | null>(null);
+
+  useEffect(() => {
+    setStats(null);
+    statsApi.overview(months, statsSite || undefined).then(setStats).catch((e) => setError(e.message));
+  }, [months, statsSite]);
 
   useEffect(() => {
     Promise.all([sitesApi.list(), incidentsApi.bySite()])
@@ -83,6 +93,63 @@ export function DashboardPage() {
           )}
         </section>
       </div>
+
+      <div className="section-head">
+        <h2>Indicateurs HSE</h2>
+        <div className="row-end">
+          <select value={statsSite} onChange={(e) => setStatsSite(e.target.value)} aria-label="Site">
+            <option value="">Tous les sites</option>
+            {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <div className="seg" role="group" aria-label="Période">
+            {[3, 6, 12].map((m) => (
+              <button key={m} className={months === m ? "on" : ""} onClick={() => setMonths(m)}>{m} mois</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="kpis kpis-small">
+        <Kpi label="Incidents sur la période" value={stats?.kpis.total} sub={stats ? `${stats.kpis.critical} critique(s)` : ""} />
+        <Kpi label="Délai moyen de validation" value={stats ? fmt(stats.kpis.avgValidationHours, "h") : undefined} sub="de l’envoi à la validation" />
+        <Kpi label="Délai moyen de clôture" value={stats ? fmt(stats.kpis.avgCloseDays, "j") : undefined} sub={stats ? `${stats.kpis.closed} clôturé(s)` : ""} />
+        <Kpi label="Actions en retard" value={stats?.kpis.actions.late} sub={stats?.kpis.actions.latePct != null ? `${stats.kpis.actions.latePct} % des actions` : "aucune action"} tone={stats?.kpis.actions.late ? "red" : "teal"} />
+        <Kpi label="Rapports aidés par l’IA" value={stats ? fmt(stats.kpis.aiAcceptancePct, "%") : undefined} sub="au moins un champ IA gardé" tone="violet" />
+      </div>
+
+      <div className="charts-grid">
+        <section className="card chart-wide">
+          <h2>Incidents par mois</h2>
+          {stats ? <TrendChart data={stats.trend} /> : <p className="muted">Chargement…</p>}
+        </section>
+        <section className="card">
+          <h2>Par type</h2>
+          {stats ? (stats.byType.length ? <TypeChart data={stats.byType} /> : <p className="muted">Aucun incident.</p>) : <p className="muted">Chargement…</p>}
+        </section>
+        <section className="card">
+          <h2>Actions correctives</h2>
+          {stats ? <ActionsDonut a={stats.kpis.actions} /> : <p className="muted">Chargement…</p>}
+          {stats?.kpis.actions.avgCompleteDays != null && (
+            <p className="small muted">Réalisées en {stats.kpis.actions.avgCompleteDays} j en moyenne.</p>
+          )}
+        </section>
+        <section className="card">
+          <h2>Dangers vus sur les photos</h2>
+          {stats ? <DetectionsList data={stats.topDetections} /> : <p className="muted">Chargement…</p>}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+const fmt = (v: number | null, unit: string) => (v == null ? "—" : `${v} ${unit}`);
+
+function Kpi({ label, value, sub, tone = "orange" }: { label: string; value?: number | string; sub?: string; tone?: string }) {
+  return (
+    <div className={`card kpi tone-${tone}`}>
+      <span className="muted">{label}</span>
+      <strong>{value ?? "…"}</strong>
+      {sub && <span className="small muted">{sub}</span>}
     </div>
   );
 }

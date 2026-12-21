@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { downloadFile } from "../lib/stats";
 import { sitesApi, type Site } from "../lib/sites";
 import { Link, useSearchParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
@@ -34,6 +35,20 @@ export function IncidentsPage() {
   const [data, setData] = useState<Page<Incident> | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+
+  /** Excel de la liste avec les filtres affichés (toutes les pages). */
+  const exportExcel = async () => {
+    setExporting(true);
+    try {
+      const p = new URLSearchParams(Object.entries({ status, severity, type, q, siteId }).filter(([, v]) => v));
+      await downloadFile(`/incidents/export.xlsx?${p}`, "safelens-incidents.xlsx");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const update = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params);
@@ -98,6 +113,9 @@ export function IncidentsPage() {
           <option value="">Tous sites</option>
           {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
+        <button className="btn outline export-btn" disabled={exporting} onClick={exportExcel}>
+          {exporting ? "Export…" : "Exporter Excel"}
+        </button>
         {filtered && (
           <button className="btn ghost" onClick={() => { setSearch(""); setParams({}, { replace: true }); }}>
             Effacer les filtres
