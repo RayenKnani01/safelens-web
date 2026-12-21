@@ -16,6 +16,12 @@ export function Layout() {
           <NavLink to="/" end>Tableau de bord</NavLink>
           <NavLink to="/incidents">Incidents</NavLink>
           <NavLink to="/actions">Actions correctives</NavLink>
+          <NavLink to="/inspections">Inspections</NavLink>
+          <NavLink to="/handovers">Passations</NavLink>
+          <div className="nav-sep">Intelligence</div>
+          <NavLink to="/assistant">Assistant HSE</NavLink>
+          <NavLink to="/monthly">Synthèse mensuelle</NavLink>
+          {(user.role === "admin" || user.role === "hse_manager") && <NavLink to="/audit">Journal d'audit</NavLink>}
           {user.role === "admin" && <NavLink to="/users">Utilisateurs</NavLink>}
         </nav>
       </aside>

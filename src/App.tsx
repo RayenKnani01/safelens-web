@@ -1,3 +1,8 @@
+import { AssistantPage } from "./pages/AssistantPage";
+import { AuditPage } from "./pages/AuditPage";
+import { HandoversPage } from "./pages/HandoversPage";
+import { InspectionsPage } from "./pages/InspectionsPage";
+import { MonthlyPage } from "./pages/MonthlyPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
@@ -20,6 +25,11 @@ export default function App() {
             <Route path="incidents" element={<IncidentsPage />} />
             <Route path="incidents/:id" element={<IncidentDetailPage />} />
             <Route path="actions" element={<ActionsPage />} />
+            <Route path="inspections" element={<InspectionsPage />} />
+            <Route path="handovers" element={<HandoversPage />} />
+            <Route path="assistant" element={<AssistantPage />} />
+            <Route path="monthly" element={<MonthlyPage />} />
+            <Route path="audit" element={<RequireAuth roles={["admin", "hse_manager"]}><AuditPage /></RequireAuth>} />
             <Route path="users" element={<RequireAuth roles={["admin"]}><UsersPage /></RequireAuth>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -231,3 +231,42 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(14,22,54
 .export-btn { margin-left: auto; }
 .bell-menu li.k-action_escalated .bell-title { color: var(--red); }
 @media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } .kpis-small { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---- Sprint 8 : inspections, passations, assistant, synthèse, audit ---- */
+.nav-sep { margin: 14px 12px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; }
+.clickable { cursor: pointer; }
+.clickable:hover td { background: rgba(0,0,0,.03); }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.faded { opacity: .55; }
+.check-items { padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.sev { font-size: 11px; padding: 1px 6px; border-radius: 8px; margin-left: 4px; background: #eef1f5; }
+.sev-high { background: #fde8d7; color: #8a3b00; } .sev-critical { background: #fbd5d5; color: #8b1111; }
+.row-inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.checklist-editor { display: grid; gap: 10px; margin-bottom: 16px; }
+.checklist-editor .row-inline input { flex: 1; }
+.modal-back { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: grid; place-items: center; z-index: 50; }
+.modal { width: min(720px, 92vw); max-height: 86vh; overflow: auto; }
+.stack { display: grid; gap: 14px; }
+.handover p { margin: 8px 0; }
+.ho-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.ho-col { border-radius: 10px; padding: 8px 12px; background: #f5f7fa; }
+.ho-col h4 { margin: 0 0 4px; font-size: 13px; } .ho-col ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.ho-risk { background: #fdecec; } .ho-todo { background: #eaf4ff; }
+.transcript { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid #cbd5e1; color: #475569; white-space: pre-wrap; }
+.chat { display: grid; gap: 12px; min-height: 320px; max-height: 62vh; overflow: auto; margin-bottom: 12px; }
+.bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; margin: 4px 0; }
+.bubble.me { margin-left: auto; background: #1f3a5f; color: #fff; border-bottom-right-radius: 4px; }
+.bubble.bot { background: #f1f4f8; border-bottom-left-radius: 4px; }
+.bubble p { margin: 0; }
+.sources { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.chip { padding: 2px 8px; border-radius: 10px; background: #fff; border: 1px solid #d5dbe3; text-decoration: none; color: inherit; font-family: ui-monospace, monospace; }
+.examples { display: grid; gap: 8px; justify-items: start; align-content: center; }
+.two-cols { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: start; }
+.months { display: grid; gap: 4px; }
+.report h2 { margin-top: 0; }
+.kpi-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.kpi-row .kpi { display: grid; padding: 8px 14px; border-radius: 10px; background: #f5f7fa; min-width: 90px; }
+.kpi-row .kpi strong { font-size: 20px; } .kpi-row .kpi span { font-size: 12px; opacity: .7; }
+.nowrap { white-space: nowrap; }
+@media (max-width: 860px) { .two-cols { grid-template-columns: 1fr; } .bubble { max-width: 100%; } }
+@media print { .sidebar, .topbar, .months, .page-head .row-inline, .report .btn { display: none !important; } .two-cols { display: block; } }
