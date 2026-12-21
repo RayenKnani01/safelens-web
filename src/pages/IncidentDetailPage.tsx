@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
 import { AiAnalysis } from "../components/AiAnalysis";
+import { ActionsPanel } from "../components/ActionsPanel";
+import { downloadIncidentPdf } from "../lib/actions";
 import { MediaGallery } from "../components/MediaGallery";
 import {
   ACTION_LABELS, formatDate, incidentsApi, STATUS_LABELS, TYPE_LABELS,
@@ -76,8 +78,10 @@ export function IncidentDetailPage() {
             <span className="chip">{TYPE_LABELS[i.type]}</span>
           </div>
         </div>
-        {i.allowedTransitions.length > 0 && (
-          <div className="actions">
+        <div className="actions">
+          <button className="btn outline" onClick={() => downloadIncidentPdf(i.id, i.reference).catch((e) => setError(e.message))}>
+            Fiche PDF
+          </button>
             {i.allowedTransitions.map((t) => (
               <button key={t.to} disabled={busy}
                 className={`btn ${t.to === "returned" || (t.to === "actions_in_progress" && i.status === "verification") ? "outline" : "primary"}`}
@@ -85,8 +89,7 @@ export function IncidentDetailPage() {
                 {t.to === "actions_in_progress" && i.status === "verification" ? "Rouvrir les actions" : ACTION_LABELS[t.to] ?? STATUS_LABELS[t.to]}
               </button>
             ))}
-          </div>
-        )}
+        </div>
       </div>
 
       {error && <div className="alert" role="alert">{error}</div>}
@@ -139,6 +142,8 @@ export function IncidentDetailPage() {
         </section>
 
         <AiAnalysis incident={i} />
+
+        {i.status !== "draft" && <ActionsPanel incident={i} onChange={refresh} />}
 
         <section className="card">
           <h2>Photos et note vocale</h2>

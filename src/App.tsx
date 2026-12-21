@@ -2,7 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
-import { ComingSoon, DashboardPage } from "./pages/DashboardPage";
+import { ActionsPage } from "./pages/ActionsPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { IncidentDetailPage } from "./pages/IncidentDetailPage";
 import { IncidentsPage } from "./pages/IncidentsPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -18,7 +19,7 @@ export default function App() {
             <Route index element={<DashboardPage />} />
             <Route path="incidents" element={<IncidentsPage />} />
             <Route path="incidents/:id" element={<IncidentDetailPage />} />
-            <Route path="actions" element={<ComingSoon title="Actions correctives" sprint="Sprint 6" />} />
+            <Route path="actions" element={<ActionsPage />} />
             <Route path="users" element={<RequireAuth roles={["admin"]}><UsersPage /></RequireAuth>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

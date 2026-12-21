@@ -1,6 +1,6 @@
 import { DETECTION_LABELS, SEVERITY_LABELS, TYPE_LABELS, type Incident } from "../lib/incidents";
 
-const FIELD_LABELS: Record<string, string> = { title: "Titre", description: "Description", type: "Type", severity: "Gravité" };
+const FIELD_LABELS: Record<string, string> = { title: "Titre", description: "Description", type: "Type", severity: "Gravité", place: "Lieu", site: "Site" };
 
 /** Ce que l'IA a proposé pour cet incident, et ce que l'inspecteur en a gardé. */
 export function AiAnalysis({ incident }: { incident: Incident }) {
@@ -46,7 +46,7 @@ export function AiAnalysis({ incident }: { incident: Incident }) {
             {ai.suggestedSeverity && <span className={`sev-pill v-${ai.suggestedSeverity}`}>{SEVERITY_LABELS[ai.suggestedSeverity]}</span>}
           </div>
           <div className="small muted">Probabilité {p.probability} × conséquence {p.consequence}</div>
-          {p.risk_justification && <p className="small">{p.risk_justification}</p>}
+          {p.risk_justification && !/^probabilit/i.test(p.risk_justification) && <p className="small">{p.risk_justification}</p>}
           {ai.riskReason && <p className="small muted">{ai.riskReason}</p>}
         </div>
       </div>

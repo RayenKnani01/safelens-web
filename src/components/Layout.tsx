@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ROLE_LABELS } from "../lib/api";
+import { NotificationBell } from "./NotificationBell";
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -22,6 +23,7 @@ export function Layout() {
         <header className="topbar">
           <div />
           <div className="user">
+            <NotificationBell />
             <div className="user-text">
               <strong>{user.fullName}</strong>
               <span className="badge">{ROLE_LABELS[user.role]}</span>
