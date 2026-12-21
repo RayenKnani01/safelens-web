@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { sitesApi, type Site } from "../lib/sites";
 import { Link, useSearchParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
 import {
@@ -24,9 +25,12 @@ export function IncidentsPage() {
   const severity = params.get("severity") ?? "";
   const type = params.get("type") ?? "";
   const q = params.get("q") ?? "";
+  const siteId = params.get("siteId") ?? "";
   const page = Number(params.get("page") ?? 1);
 
   const [search, setSearch] = useState(q);
+  const [sites, setSites] = useState<Site[]>([]);
+  useEffect(() => { sitesApi.list().then(setSites).catch(() => undefined); }, []);
   const [data, setData] = useState<Page<Incident> | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -51,15 +55,15 @@ export function IncidentsPage() {
     setLoading(true);
     setError("");
     incidentsApi
-      .list({ status, severity, type, q, page, limit: LIMIT })
+      .list({ status, severity, type, q, siteId, page, limit: LIMIT })
       .then((d) => { if (!cancelled) setData(d); })
       .catch((e) => { if (!cancelled) setError(e.message); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [status, severity, type, q, page]);
+  }, [status, severity, type, q, siteId, page]);
 
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
-  const filtered = Boolean(status || severity || type || q);
+  const filtered = Boolean(status || severity || type || q || siteId);
 
   return (
     <div className="page">
@@ -90,6 +94,10 @@ export function IncidentsPage() {
           <option value="">Tous types</option>
           {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
+        <select value={siteId} onChange={(e) => update({ siteId: e.target.value })} aria-label="Site">
+          <option value="">Tous sites</option>
+          {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
         {filtered && (
           <button className="btn ghost" onClick={() => { setSearch(""); setParams({}, { replace: true }); }}>
             Effacer les filtres
@@ -110,7 +118,7 @@ export function IncidentsPage() {
                 <td><Link to={`/incidents/${i.id}`} className="ref">{i.reference}</Link></td>
                 <td>
                   <Link to={`/incidents/${i.id}`} className="title-link">{i.title}</Link>
-                  <div className="muted small">{TYPE_LABELS[i.type]}{i.place ? ` · ${i.place}` : ""}</div>
+                  <div className="muted small">{TYPE_LABELS[i.type]}{i.siteName ? ` · ${i.siteName}` : ""}{i.place ? ` · ${i.place}` : ""}</div>
                 </td>
                 <td><SeverityBadge severity={i.severity} /></td>
                 <td><StatusBadge status={i.status as IncidentStatus} /></td>

@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
+import { AiAnalysis } from "../components/AiAnalysis";
 import { MediaGallery } from "../components/MediaGallery";
 import {
   ACTION_LABELS, formatDate, incidentsApi, STATUS_LABELS, TYPE_LABELS,
   type Incident, type IncidentStatus,
 } from "../lib/incidents";
+import { sitesApi, type Site } from "../lib/sites";
+
+/** Tunisie (avec ses champs offshore du golfe de Gabès). */
+const inTunisia = (p: { lat: number; lng: number }) => p.lat >= 30 && p.lat <= 37.6 && p.lng >= 7.4 && p.lng <= 12.5;
+
+function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const r = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
 
 export function IncidentDetailPage() {
   const { id = "" } = useParams();
@@ -14,6 +25,9 @@ export function IncidentDetailPage() {
   const [pending, setPending] = useState<{ to: IncidentStatus; commentRequired: boolean } | null>(null);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sites, setSites] = useState<Site[]>([]);
+
+  useEffect(() => { sitesApi.list().then(setSites).catch(() => undefined); }, []);
 
   useEffect(() => {
     setIncident(null);
@@ -98,6 +112,7 @@ export function IncidentDetailPage() {
           <dl className="facts">
             <dt>Date de l'incident</dt><dd>{formatDate(i.occurredAt)}</dd>
             <dt>Déclarant</dt><dd>{i.reporter?.fullName ?? "—"}</dd>
+            <dt>Site</dt><dd>{i.siteId ? <Link to={`/incidents?siteId=${i.siteId}`}>{i.siteName ?? "Site"}</Link> : "—"}</dd>
             <dt>Lieu</dt><dd>{i.place || "—"}</dd>
             <dt>Position GPS</dt>
             <dd>
@@ -107,9 +122,23 @@ export function IncidentDetailPage() {
                   {i.location.lat.toFixed(4)}, {i.location.lng.toFixed(4)} ↗
                 </a>
               ) : "—"}
+              {i.location && (() => {
+                const loc = i.location;
+                if (!inTunisia(loc)) {
+                  return <div className="gps-warning">Hors de Tunisie : position non fiable (GPS simulé de l’émulateur ?)</div>;
+                }
+                const site = sites.find((s) => s.id === i.siteId);
+                if (site?.lat == null || site.lng == null) return null;
+                const km = distanceKm(loc, { lat: site.lat, lng: site.lng });
+                return km > 30
+                  ? <div className="gps-warning">À {Math.round(km)} km du site déclaré</div>
+                  : <div className="muted small">À {km < 1 ? "moins d’1" : Math.round(km)} km du site</div>;
+              })()}
             </dd>
           </dl>
         </section>
+
+        <AiAnalysis incident={i} />
 
         <section className="card">
           <h2>Photos et note vocale</h2>
