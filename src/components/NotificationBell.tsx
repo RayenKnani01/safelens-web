@@ -35,7 +35,7 @@ export function NotificationBell() {
     load();
     if (n.incidentId) navigate(`/incidents/${n.incidentId}`);
     else if (n.actionId) navigate("/actions");
-    else if (n.kind === "inspection_assigned" || n.kind === "inspection_done") navigate("/inspections");
+    else if (n.kind.startsWith("inspection_")) navigate("/inspections");
     else if (n.kind === "handover_posted") navigate("/handovers");
     else if (n.kind === "monthly_report") navigate("/monthly");
   };

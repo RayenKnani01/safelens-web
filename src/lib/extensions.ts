@@ -9,7 +9,14 @@ export interface Inspection {
   assignee: Ref; createdBy: Ref; dueDate: string; status: "planned" | "done"; overdue: boolean;
   answers: { key: string; value: "ok" | "nok" | "na"; comment: string }[]; note: string; completedAt: string | null;
   score: number | null; nonConformities: number; incidentIds: string[]; canComplete: boolean;
+  spontaneous: boolean; scheduleId: string | null; photos: { id: string; itemKey: string; url: string }[];
 }
+export interface Schedule {
+  id: string; title: string; templateId: string; siteId: string | null; siteName: string | null; assignee: Ref;
+  frequency: "weekly" | "monthly"; weekday: number; dayOfMonth: number; startDate: string; active: boolean;
+  lastDueDate: string | null; nextDueDate: string | null;
+}
+export const WEEKDAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 export interface Handover {
   id: string; siteName: string | null; author: Ref; createdAt: string; status: "processing" | "ready" | "failed";
   language: string; transcript: string; summary: string; inProgress: string[]; risks: string[]; toDo: string[];
@@ -39,6 +46,11 @@ export const inspectionsApi = {
   plan: (b: { templateId: string; assigneeId: string; dueDate: string; siteId?: string }) =>
     api<Inspection>("/inspections", { method: "POST", body: JSON.stringify(b) }),
   list: (q: { scope?: string; status?: string } = {}) => api<Inspection[]>(`/inspections?${qs(q)}`),
+  schedules: () => api<Schedule[]>("/inspection-schedules"),
+  createSchedule: (b: { templateId: string; assigneeId: string; siteId?: string; frequency: "weekly" | "monthly"; weekday?: number; dayOfMonth?: number }) =>
+    api<Schedule>("/inspection-schedules", { method: "POST", body: JSON.stringify(b) }),
+  setScheduleActive: (id: string, active: boolean) =>
+    api<Schedule>(`/inspection-schedules/${id}`, { method: "PATCH", body: JSON.stringify({ active }) }),
 };
 
 export const handoversApi = {

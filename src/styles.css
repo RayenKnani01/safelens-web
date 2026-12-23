@@ -270,3 +270,6 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(14,22,54
 .nowrap { white-space: nowrap; }
 @media (max-width: 860px) { .two-cols { grid-template-columns: 1fr; } .bubble { max-width: 100%; } }
 @media print { .sidebar, .topbar, .months, .page-head .row-inline, .report .btn { display: none !important; } .two-cols { display: block; } }
+
+.tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px; background: #eef1f5; color: #475569; vertical-align: middle; }
+.nok-photo { display: block; margin-top: 6px; max-width: 220px; max-height: 160px; border-radius: 8px; border: 1px solid #e2e8f0; }
