@@ -123,7 +123,7 @@ export const formatDate = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export interface IncidentFilters {
-  status?: string; severity?: string; type?: string; q?: string; siteId?: string; page?: number; limit?: number;
+  status?: string; severity?: string; type?: string; q?: string; siteId?: string; mySites?: string; page?: number; limit?: number;
 }
 
 export const incidentsApi = {

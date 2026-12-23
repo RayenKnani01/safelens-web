@@ -1,3 +1,4 @@
+import { useAuth } from "../auth/AuthContext";
 import { useEffect, useState } from "react";
 import { downloadFile } from "../lib/stats";
 import { sitesApi, type Site } from "../lib/sites";
@@ -26,11 +27,16 @@ export function IncidentsPage() {
   const severity = params.get("severity") ?? "";
   const type = params.get("type") ?? "";
   const q = params.get("q") ?? "";
-  const siteId = params.get("siteId") ?? "";
+  const site = params.get("siteId") ?? "";
+  // « mine » = tous les sites où je travaille.
+  const siteId = site === "mine" ? "" : site;
+  const mySites = site === "mine" ? "true" : "";
+  const { user } = useAuth();
   const page = Number(params.get("page") ?? 1);
 
   const [search, setSearch] = useState(q);
   const [sites, setSites] = useState<Site[]>([]);
+  const mine = sites.filter((s) => user?.siteIds?.includes(s.id)).length;
   useEffect(() => { sitesApi.list().then(setSites).catch(() => undefined); }, []);
   const [data, setData] = useState<Page<Incident> | null>(null);
   const [error, setError] = useState("");
@@ -41,7 +47,7 @@ export function IncidentsPage() {
   const exportExcel = async () => {
     setExporting(true);
     try {
-      const p = new URLSearchParams(Object.entries({ status, severity, type, q, siteId }).filter(([, v]) => v));
+      const p = new URLSearchParams(Object.entries({ status, severity, type, q, siteId, mySites }).filter(([, v]) => v));
       await downloadFile(`/incidents/export.xlsx?${p}`, "safelens-incidents.xlsx");
     } catch (e) {
       setError((e as Error).message);
@@ -70,15 +76,15 @@ export function IncidentsPage() {
     setLoading(true);
     setError("");
     incidentsApi
-      .list({ status, severity, type, q, siteId, page, limit: LIMIT })
+      .list({ status, severity, type, q, siteId, mySites, page, limit: LIMIT })
       .then((d) => { if (!cancelled) setData(d); })
       .catch((e) => { if (!cancelled) setError(e.message); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [status, severity, type, q, siteId, page]);
+  }, [status, severity, type, q, siteId, mySites, page]);
 
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
-  const filtered = Boolean(status || severity || type || q || siteId);
+  const filtered = Boolean(status || severity || type || q || site);
 
   return (
     <div className="page">
@@ -109,8 +115,9 @@ export function IncidentsPage() {
           <option value="">Tous types</option>
           {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select value={siteId} onChange={(e) => update({ siteId: e.target.value })} aria-label="Site">
+        <select value={site} onChange={(e) => update({ siteId: e.target.value })} aria-label="Site">
           <option value="">Tous sites</option>
+          {mine > 0 && <option value="mine">Mes sites ({mine})</option>}
           {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
         <button className="btn outline export-btn" disabled={exporting} onClick={exportExcel}>
