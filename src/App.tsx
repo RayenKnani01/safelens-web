@@ -8,11 +8,15 @@ import { AuthProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
 import { ToastProvider } from "./components/Toast";
+import { AccountPage } from "./pages/AccountPage";
 import { ActionsPage } from "./pages/ActionsPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { ForgotPage } from "./pages/ForgotPage";
 import { IncidentDetailPage } from "./pages/IncidentDetailPage";
 import { IncidentsPage } from "./pages/IncidentsPage";
+import { InvitationPage } from "./pages/InvitationPage";
 import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
 import { UsersPage } from "./pages/UsersPage";
 
 export default function App() {
@@ -22,6 +26,9 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot" element={<ForgotPage />} />
+          <Route path="/invitation" element={<InvitationPage />} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<DashboardPage />} />
             <Route path="incidents" element={<IncidentsPage />} />
@@ -31,6 +38,7 @@ export default function App() {
             <Route path="handovers" element={<HandoversPage />} />
             <Route path="assistant" element={<AssistantPage />} />
             <Route path="monthly" element={<MonthlyPage />} />
+            <Route path="account" element={<AccountPage />} />
             <Route path="audit" element={<RequireAuth roles={["admin", "hse_manager"]}><AuditPage /></RequireAuth>} />
             <Route path="users" element={<RequireAuth roles={["admin"]}><UsersPage /></RequireAuth>} />
           </Route>
