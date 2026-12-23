@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { actionsApi, type Assignee, formatDay } from "../lib/actions";
-import { type Checklist, type Inspection, inspectionsApi, SEVERITY_LABELS, type Severity } from "../lib/extensions";
+import { apiBlobUrl } from "../lib/api";
+import { type Checklist, type Inspection, inspectionsApi, type Schedule, SEVERITY_LABELS, type Severity, WEEKDAYS } from "../lib/extensions";
 import { type Site, sitesApi } from "../lib/sites";
 
 const FILTERS = [
@@ -14,7 +15,7 @@ export function InspectionsPage() {
   const { user } = useAuth();
   const canPlan = user?.role !== "viewer";
   const canEdit = user?.role === "hse_manager" || user?.role === "admin";
-  const [tab, setTab] = useState<"list" | "checklists">("list");
+  const [tab, setTab] = useState<"list" | "schedules" | "checklists">("list");
   const [status, setStatus] = useState("");
   const [items, setItems] = useState<Inspection[] | null>(null);
   const [lists, setLists] = useState<Checklist[]>([]);
@@ -42,6 +43,7 @@ export function InspectionsPage() {
       </div>
       <div className="tabs">
         <button className={`tab ${tab === "list" ? "active" : ""}`} onClick={() => setTab("list")}>Planning</button>
+        <button className={`tab ${tab === "schedules" ? "active" : ""}`} onClick={() => setTab("schedules")}>Récurrences</button>
         <button className={`tab ${tab === "checklists" ? "active" : ""}`} onClick={() => setTab("checklists")}>Check-lists</button>
       </div>
       {error && <div className="alert">{error}</div>}
@@ -58,7 +60,9 @@ export function InspectionsPage() {
               <tbody>
                 {items.map((i) => (
                   <tr key={i.id} className="clickable" onClick={() => setOpen(i)}>
-                    <td><strong>{i.title}</strong></td>
+                    <td><strong>{i.title}</strong>
+                      {i.spontaneous && <span className="tag">spontanée</span>}
+                      {i.scheduleId && <span className="tag" title="Créée par une récurrence">↻</span>}</td>
                     <td>{i.siteName ?? "—"}</td>
                     <td>{i.assignee?.fullName ?? "—"}</td>
                     <td className={i.overdue ? "late" : ""}>{formatDay(i.dueDate)}</td>
@@ -73,6 +77,8 @@ export function InspectionsPage() {
         </div>
         {open && <InspectionDetail item={open} onClose={() => setOpen(null)} />}
       </>}
+
+      {tab === "schedules" && <SchedulesTab canPlan={canPlan} lists={lists.filter((l) => l.active)} people={people} sites={sites} onError={setError} />}
 
       {tab === "checklists" && <>
         {canEdit && <ChecklistEditor onSaved={loadLists} onError={setError} />}
@@ -140,7 +146,8 @@ function InspectionDetail({ item, onClose }: { item: Inspection; onClose: () => 
             const a = answer(i.key);
             return (
               <tr key={i.key}>
-                <td>{i.text}{a?.comment && <div className="muted small">{a.comment}</div>}</td>
+                <td>{i.text}{a?.comment && <div className="muted small">{a.comment}</div>}
+                  {item.photos.filter((p) => p.itemKey === i.key).map((p) => <Photo key={p.id} url={p.url} />)}</td>
                 <td>{a ? <span className={`pill p-${a.value === "nok" ? "late" : a.value === "ok" ? "verified" : "open"}`}>{VAL[a.value]}</span> : "—"}</td>
               </tr>
             );
@@ -184,4 +191,78 @@ function ChecklistEditor({ onSaved, onError }: { onSaved: () => void; onError: (
       </div>
     </form>
   );
+}
+
+function Photo({ url }: { url: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => { let u = ""; apiBlobUrl(url).then((x) => { u = x; setSrc(x); }).catch(() => {}); return () => { if (u) URL.revokeObjectURL(u); }; }, [url]);
+  return src ? <a href={src} target="_blank" rel="noreferrer"><img className="nok-photo" src={src} alt="Photo de l'écart" /></a> : null;
+}
+
+function SchedulesTab({ canPlan, lists, people, sites, onError }: {
+  canPlan: boolean; lists: Checklist[]; people: Assignee[]; sites: Site[]; onError: (m: string) => void;
+}) {
+  const [items, setItems] = useState<Schedule[] | null>(null);
+  const [templateId, setTemplate] = useState("");
+  const [assigneeId, setAssignee] = useState("");
+  const [siteId, setSite] = useState("");
+  const [frequency, setFrequency] = useState<"weekly" | "monthly">("weekly");
+  const [weekday, setWeekday] = useState(1);
+  const [dayOfMonth, setDayOfMonth] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const load = () => inspectionsApi.schedules().then(setItems).catch((e) => onError(e.message));
+  useEffect(() => { if (canPlan) load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await inspectionsApi.createSchedule({ templateId, assigneeId, siteId: siteId || undefined, frequency,
+        ...(frequency === "weekly" ? { weekday } : { dayOfMonth }) });
+      setTemplate(""); setAssignee(""); load();
+    } catch (err) { onError((err as Error).message); } finally { setBusy(false); }
+  };
+  const rule = (s: Schedule) => s.frequency === "weekly" ? `Chaque ${WEEKDAYS[s.weekday - 1]}` : `Le ${s.dayOfMonth} de chaque mois`;
+
+  if (!canPlan) return <p className="muted">Réservé aux superviseurs et responsables HSE.</p>;
+  return <>
+    <form className="card form-row" onSubmit={submit}>
+      <select required value={templateId} onChange={(e) => setTemplate(e.target.value)}>
+        <option value="">Check-list…</option>{lists.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+      </select>
+      <select value={siteId} onChange={(e) => setSite(e.target.value)}>
+        <option value="">Site (facultatif)</option>{sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>
+      <select required value={assigneeId} onChange={(e) => setAssignee(e.target.value)}>
+        <option value="">Inspecteur…</option>{people.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}
+      </select>
+      <select value={frequency} onChange={(e) => setFrequency(e.target.value as "weekly" | "monthly")}>
+        <option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option>
+      </select>
+      {frequency === "weekly"
+        ? <select value={weekday} onChange={(e) => setWeekday(Number(e.target.value))}>{WEEKDAYS.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</select>
+        : <select value={dayOfMonth} onChange={(e) => setDayOfMonth(Number(e.target.value))}>
+            {Array.from({ length: 28 }, (_, i) => <option key={i} value={i + 1}>le {i + 1}</option>)}</select>}
+      <button className="btn primary" disabled={busy}>Créer la récurrence</button>
+    </form>
+    <p className="muted small">Les inspections des 7 prochains jours sont créées d'avance. L'inspecteur reçoit un rappel la veille ; après 2 jours de retard, vous et le responsable HSE êtes prévenus.</p>
+    <div className="card table-wrap">
+      {items === null ? <p className="muted">Chargement…</p> : items.length === 0 ? <p className="muted empty">Aucune récurrence.</p> : (
+        <table>
+          <thead><tr><th>Check-list</th><th>Site</th><th>Inspecteur</th><th>Fréquence</th><th>Prochaine</th><th></th></tr></thead>
+          <tbody>{items.map((s) => (
+            <tr key={s.id} className={s.active ? "" : "faded"}>
+              <td><strong>{s.title}</strong></td>
+              <td>{s.siteName ?? "—"}</td>
+              <td>{s.assignee?.fullName ?? "—"}</td>
+              <td>{rule(s)}</td>
+              <td>{s.nextDueDate ? formatDay(s.nextDueDate) : "—"}</td>
+              <td><button className="btn ghost" onClick={() => inspectionsApi.setScheduleActive(s.id, !s.active).then(load).catch((e) => onError(e.message))}>
+                {s.active ? "Suspendre" : "Reprendre"}</button></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+    </div>
+  </>;
 }
