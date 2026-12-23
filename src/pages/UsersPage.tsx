@@ -34,7 +34,8 @@ export function UsersPage() {
       toast("Maximum enregistré", `${n} site(s) par personne`);
     } catch (err) { setError((err as Error).message); }
   };
-  const siteName = (id: string) => sites.find((s) => s.id === id)?.name ?? "…";
+  /** Sites encore actifs : un ancien compte peut pointer vers un site désactivé. */
+  const activeSites = (u: User) => sites.filter((s) => u.siteIds.includes(s.id));
 
   const create = async (e: FormEvent) => {
     e.preventDefault();
@@ -105,7 +106,7 @@ export function UsersPage() {
                 <td>
                   {ALL_SITES.includes(u.role) ? <span className="muted small">Tous les sites</span> : (
                     <button className="site-cell" onClick={() => setEditing(u)} title="Modifier les sites">
-                      {u.siteIds.length ? u.siteIds.map((id) => <span key={id} className="tag">{siteName(id)}</span>) : <span className="late small">Aucun site</span>}
+                      {activeSites(u).length ? activeSites(u).map((s) => <span key={s.id} className="tag">{s.name}</span>) : <span className="late small">Aucun site</span>}
                       <span className="link small">Modifier</span>
                     </button>
                   )}
@@ -121,7 +122,7 @@ export function UsersPage() {
         </table>
       </div>
       {editing && (
-        <SitesPicker name={editing.fullName} sites={sites} value={editing.siteIds} max={max} onClose={() => setEditing(null)}
+        <SitesPicker name={editing.fullName} sites={sites} value={activeSites(editing).map((s) => s.id)} max={max} onClose={() => setEditing(null)}
           onSave={async (siteIds) => {
             if (await update(editing, { siteIds })) { toast("Sites enregistrés", editing.fullName); }
             setEditing(null);

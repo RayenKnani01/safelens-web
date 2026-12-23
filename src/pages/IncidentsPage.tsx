@@ -36,6 +36,7 @@ export function IncidentsPage() {
 
   const [search, setSearch] = useState(q);
   const [sites, setSites] = useState<Site[]>([]);
+  const mine = sites.filter((s) => user?.siteIds?.includes(s.id)).length;
   useEffect(() => { sitesApi.list().then(setSites).catch(() => undefined); }, []);
   const [data, setData] = useState<Page<Incident> | null>(null);
   const [error, setError] = useState("");
@@ -116,7 +117,7 @@ export function IncidentsPage() {
         </select>
         <select value={site} onChange={(e) => update({ siteId: e.target.value })} aria-label="Site">
           <option value="">Tous sites</option>
-          {user && user.siteIds?.length > 0 && <option value="mine">Mes sites ({user.siteIds.length})</option>}
+          {mine > 0 && <option value="mine">Mes sites ({mine})</option>}
           {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
         <button className="btn outline export-btn" disabled={exporting} onClick={exportExcel}>
