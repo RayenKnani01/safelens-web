@@ -1,3 +1,4 @@
+import { AssigneeOptions } from "./AssigneeOptions";
 import { useToast } from "./Toast";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
@@ -94,7 +95,7 @@ export function ActionsPanel({ incident, onChange }: { incident: Incident; onCha
             <label>Responsable
               <select value={form.assigneeId} required onChange={(e) => setForm({ ...form, assigneeId: e.target.value })}>
                 <option value="">Choisir…</option>
-                {people.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}
+                <AssigneeOptions people={people} siteId={incident.siteId} />
               </select>
             </label>
             <label>Échéance

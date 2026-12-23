@@ -386,3 +386,13 @@ a.kpi:hover::after { transform: scale(1.7); }
   .page > .page-head .muted { color: #444; }
   .route, .route * { animation: none !important; }
 }
+
+/* Sites par utilisateur */
+.max-sites { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 13.5px; } .max-sites input { width: 74px; }
+.site-cell { border: 0; background: none; font: inherit; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: pointer; text-align: left; max-width: 360px; }
+.site-cell .tag { margin: 0; padding: 2px 9px; background: #eeeaff; color: #4b33c4; font-weight: 600; }
+.sites-picker { display: grid; gap: 14px; width: min(520px, 92vw); }
+.site-checks { display: grid; gap: 6px; max-height: 46vh; overflow: auto; padding-right: 4px; }
+.site-check { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 500; transition: border-color .15s, background .15s; }
+.site-check.on { border-color: var(--violet); background: #f5f2ff; } .site-check input { width: 18px; height: 18px; accent-color: var(--violet); }
+.site-check:has(input:disabled) { opacity: .5; cursor: not-allowed; }

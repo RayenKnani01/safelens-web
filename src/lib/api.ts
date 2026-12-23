@@ -9,6 +9,7 @@ export interface User {
   email: string;
   role: Role;
   siteId: string | null;
+  siteIds: string[];
   language: string;
   isActive: boolean;
 }
@@ -88,8 +89,15 @@ export const authApi = {
 
 export const usersApi = {
   list: () => api<User[]>("/users"),
-  create: (body: { fullName: string; email: string; password: string; role: Role }) =>
+  create: (body: { fullName: string; email: string; password: string; role: Role; siteIds?: string[] }) =>
     api<User>("/users", { method: "POST", body: JSON.stringify(body) }),
-  update: (id: string, body: Partial<Pick<User, "role" | "isActive">>) =>
+  update: (id: string, body: Partial<Pick<User, "role" | "isActive" | "siteIds">>) =>
     api<User>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+};
+
+export interface AppSettings { maxSitesPerUser: number }
+
+export const settingsApi = {
+  get: () => api<AppSettings>("/settings"),
+  update: (body: Partial<AppSettings>) => api<AppSettings>("/settings", { method: "PATCH", body: JSON.stringify(body) }),
 };

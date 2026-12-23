@@ -1,3 +1,4 @@
+import { AssigneeOptions } from "../components/AssigneeOptions";
 import { useToast } from "../components/Toast";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -127,7 +128,7 @@ function PlanForm({ lists, people, sites, onDone, onError }: { lists: Checklist[
         <option value="">Site (facultatif)</option>{sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
       <select required value={assigneeId} onChange={(e) => setAssignee(e.target.value)}>
-        <option value="">Inspecteur…</option>{people.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}
+        <option value="">Inspecteur…</option><AssigneeOptions people={people} siteId={siteId} />
       </select>
       <input type="date" required min={new Date().toISOString().slice(0, 10)} value={dueDate} onChange={(e) => setDue(e.target.value)} />
       <button className="btn primary" disabled={busy}>Planifier</button>
@@ -241,7 +242,7 @@ function SchedulesTab({ canPlan, lists, people, sites, onError }: {
         <option value="">Site (facultatif)</option>{sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
       <select required value={assigneeId} onChange={(e) => setAssignee(e.target.value)}>
-        <option value="">Inspecteur…</option>{people.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}
+        <option value="">Inspecteur…</option><AssigneeOptions people={people} siteId={siteId} />
       </select>
       <select value={frequency} onChange={(e) => setFrequency(e.target.value as "weekly" | "monthly")}>
         <option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option>

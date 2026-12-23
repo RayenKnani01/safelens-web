@@ -23,7 +23,7 @@ export interface CorrectiveAction {
   canVerify: boolean;
 }
 
-export interface Assignee { id: string; fullName: string; role: string }
+export interface Assignee { id: string; fullName: string; role: string; siteIds?: string[] }
 
 export const ACTION_STATUS_LABELS: Record<ActionStatus, string> = { open: "À faire", done: "À vérifier", verified: "Vérifiée" };
 export const ACTION_EVENT_LABELS: Record<string, string> = {
