@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { CountUp } from "../components/CountUp";
+import { Embers } from "../components/Embers";
 import { SitesMap } from "../components/SitesMap";
 import { ROLE_LABELS } from "../lib/api";
 import { incidentsApi, SEVERITY_LABELS, type SiteSummary } from "../lib/incidents";
@@ -42,6 +44,7 @@ export function DashboardPage() {
   return (
     <div className="page">
       <div className="hero">
+        <Embers kind="sand" count={14} />
         <div>
           <h1>Bonjour, {user?.fullName.split(" ")[0]}</h1>
           <p>Connecté en tant que {user && ROLE_LABELS[user.role]} · vue d’ensemble des sites ETAP</p>
@@ -54,7 +57,7 @@ export function DashboardPage() {
         {kpis.map((k) => (
           <Link key={k.label} to={k.to} className={`card kpi tone-${k.tone}`}>
             <span className="muted">{k.label}</span>
-            <strong>{k.value ?? "—"}</strong>
+            <strong>{k.value === null ? "—" : <CountUp value={k.value} />}</strong>
           </Link>
         ))}
       </div>
@@ -148,7 +151,7 @@ function Kpi({ label, value, sub, tone = "orange" }: { label: string; value?: nu
   return (
     <div className={`card kpi tone-${tone}`}>
       <span className="muted">{label}</span>
-      <strong>{value ?? "…"}</strong>
+      <strong>{value === undefined ? "…" : <CountUp value={value} />}</strong>
       {sub && <span className="small muted">{sub}</span>}
     </div>
   );

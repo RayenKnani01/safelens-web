@@ -1,3 +1,4 @@
+import { CountUp } from "./CountUp";
 import { DETECTION_LABELS, SEVERITY_LABELS, TYPE_LABELS, type Incident } from "../lib/incidents";
 
 const FIELD_LABELS: Record<string, string> = { title: "Titre", description: "Description", type: "Type", severity: "Gravité", place: "Lieu", site: "Site" };
@@ -12,6 +13,7 @@ export function AiAnalysis({ incident }: { incident: Incident }) {
     return (
       <section className="card ai-card">
         <AiHeader />
+        {ai.status === "pending" && <div className="ai-scan" aria-hidden="true" />}
         <p className="muted">{msg}</p>
       </section>
     );
@@ -42,7 +44,7 @@ export function AiAnalysis({ incident }: { incident: Incident }) {
         </div>
         <div>
           <div className="ai-score">
-            <strong>{score}</strong><span>/25</span>
+            <strong><CountUp value={score} /></strong><span>/25</span>
             {ai.suggestedSeverity && <span className={`sev-pill v-${ai.suggestedSeverity}`}>{SEVERITY_LABELS[ai.suggestedSeverity]}</span>}
           </div>
           <div className="small muted">Probabilité {p.probability} × conséquence {p.consequence}</div>
