@@ -1,10 +1,11 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ROLE_LABELS } from "../lib/api";
 import { NotificationBell } from "./NotificationBell";
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   if (!user) return null;
   const initials = user.fullName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
@@ -25,7 +26,8 @@ export function Layout() {
           {user.role === "admin" && <NavLink to="/users">Utilisateurs</NavLink>}
         </nav>
       </aside>
-      <div className="main">
+      {/* data-section choisit la photo du bandeau ; la clé rejoue l’entrée à chaque changement de page. */}
+      <div className="main" data-section={pathname.split("/")[1] || "home"}>
         <header className="topbar">
           <div />
           <div className="user">
@@ -38,7 +40,7 @@ export function Layout() {
             <button className="btn ghost" onClick={logout}>Déconnexion</button>
           </div>
         </header>
-        <Outlet />
+        <div key={pathname} className="route"><Outlet /></div>
       </div>
     </div>
   );

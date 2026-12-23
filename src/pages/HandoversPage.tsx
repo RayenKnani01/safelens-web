@@ -1,3 +1,4 @@
+import { useToast } from "../components/Toast";
 import { useEffect, useState } from "react";
 import { apiBlobUrl } from "../lib/api";
 import { type Handover, handoversApi } from "../lib/extensions";
@@ -31,6 +32,7 @@ export function HandoversPage() {
 }
 
 function HandoverCard({ h, onAck, onError }: { h: Handover; onAck: (h: Handover) => void; onError: (m: string) => void }) {
+  const toast = useToast();
   const [audio, setAudio] = useState<string | null>(null);
   const [showText, setShowText] = useState(false);
   const List = ({ title, items, cls }: { title: string; items: string[]; cls: string }) =>
@@ -45,7 +47,7 @@ function HandoverCard({ h, onAck, onError }: { h: Handover; onAck: (h: Handover)
           {h.status === "processing" && <span className="pill p-open">Transcription…</span>}
           {h.status === "failed" && <span className="pill p-late" title={h.error}>Échec</span>}
           {h.acknowledged ? <span className="pill p-verified">Lu</span>
-            : h.status === "ready" && <button className="btn primary" onClick={() => handoversApi.ack(h.id).then(onAck).catch((e) => onError(e.message))}>Accuser réception</button>}
+            : h.status === "ready" && <button className="btn primary" onClick={() => handoversApi.ack(h.id).then((n) => { onAck(n); toast("Passation lue", "Votre lecture est enregistrée."); }).catch((e) => onError(e.message))}>Accuser réception</button>}
         </div>
       </div>
       {h.summary && <p>{h.summary}</p>}

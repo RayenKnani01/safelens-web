@@ -1,3 +1,4 @@
+import { useToast } from "../components/Toast";
 import { useEffect, useState, type FormEvent } from "react";
 import { ROLE_LABELS, usersApi, type Role, type User } from "../lib/api";
 
@@ -13,12 +14,14 @@ export function UsersPage() {
   const load = () => usersApi.list().then(setUsers).catch((e) => setError(e.message));
   useEffect(() => { load(); }, []);
 
+  const toast = useToast();
   const create = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
       await usersApi.create(form);
+      toast("Compte créé", form.fullName);
       setForm(EMPTY);
       await load();
     } catch (err) {

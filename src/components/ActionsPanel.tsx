@@ -1,3 +1,4 @@
+import { useToast } from "./Toast";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { apiBlobUrl } from "../lib/api";
@@ -33,12 +34,14 @@ export function ActionsPanel({ incident, onChange }: { incident: Incident; onCha
     title, fromAi, assigneeId: incident.reporter?.id ?? "", dueDate: isoDay(new Date(Date.now() + 7 * 86_400_000)),
   });
 
+  const toast = useToast();
   const save = async () => {
     if (!form) return;
     setBusy(true);
     setError("");
     try {
       await actionsApi.create(incident.id, form);
+      toast("Action assignée", form.title);
       setForm(null);
       load();
       onChange();

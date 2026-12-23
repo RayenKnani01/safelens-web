@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { Embers } from "../components/Embers";
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -32,6 +33,8 @@ export function LoginPage() {
   return (
     <div className="login">
       <section className="login-hero">
+        <div className="login-photo" aria-hidden="true" />
+        <Embers />
         <div className="brand light"><span className="brand-mark">S</span> SafeLens</div>
         <h1>La sécurité sur site,<br />rapportée en quelques secondes.</h1>
         <p>Back-office HSE : incidents, workflow de validation, actions correctives et indicateurs.</p>

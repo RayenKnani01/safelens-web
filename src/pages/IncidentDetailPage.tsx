@@ -1,3 +1,4 @@
+import { useToast } from "../components/Toast";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
@@ -39,11 +40,14 @@ export function IncidentDetailPage() {
 
   const refresh = useCallback(() => { incidentsApi.get(id).then(setIncident).catch(() => undefined); }, [id]);
 
+  const toast = useToast();
   const run = async (to: IncidentStatus, text?: string) => {
     setBusy(true);
     setError("");
     try {
-      setIncident(await incidentsApi.transition(id, to, text));
+      const done = await incidentsApi.transition(id, to, text);
+      setIncident(done);
+      toast("C’est fait", `${done.reference} : ${STATUS_LABELS[done.status]}`);
       setPending(null);
       setComment("");
     } catch (e) {

@@ -35,7 +35,7 @@ label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 /* Login */
 .login { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
 .login-hero { background: var(--hero); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
-.login-hero h1 { font-size: 40px; line-height: 1.15; } .login-hero p { color: #b8c4d6; max-width: 440px; }
+.login-hero h1 { font-size: 40px; line-height: 1.15; } .login-hero p { max-width: 440px; }
 .login-panel { display: grid; place-items: center; padding: 24px; }
 .login-card { width: 100%; max-width: 400px; display: grid; gap: 16px; padding: 32px; box-shadow: 0 10px 30px rgba(18,35,61,.08); }
 @media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login-hero { display: none; } }
@@ -140,7 +140,6 @@ blockquote { margin: 8px 0 0; padding: 8px 12px; background: #f8fafc; border-lef
 
 /* ---------- Sprint 4 : tableau de bord, carte, analyse IA ---------- */
 .hero { background: var(--hero); color: #fff; border-radius: 24px; padding: 26px 28px; position: relative; overflow: hidden; }
-.hero::after { content: ""; position: absolute; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.14); }
 .hero h1 { color: #fff; } .hero p { margin: 0; opacity: .9; }
 a.kpi { text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; border-top: 4px solid var(--tone, var(--violet)); }
 a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(14,22,54,.1); }
@@ -233,7 +232,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(14,22,54
 @media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } .kpis-small { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---- Sprint 8 : inspections, passations, assistant, synthèse, audit ---- */
-.nav-sep { margin: 14px 12px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; }
+.nav-sep { margin: 14px 12px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #9aa6c4; }
 .clickable { cursor: pointer; }
 .clickable:hover td { background: rgba(0,0,0,.03); }
 .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
@@ -273,3 +272,117 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(14,22,54
 
 .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px; background: #eef1f5; color: #475569; vertical-align: middle; }
 .nok-photo { display: block; margin-top: 6px; max-width: 220px; max-height: 160px; border-radius: 8px; border: 1px solid #e2e8f0; }
+
+/* ---- Refonte visuelle : photos de sites, transitions, effets (mêmes photos et couleurs que l'app mobile) ----
+   Le voile est le plus sombre du côté du texte : le blanc garde un contraste d'au moins 4,5:1. */
+:root {
+  --veil: linear-gradient(95deg, rgba(14,22,54,.92) 0%, rgba(14,22,54,.8) 46%, rgba(109,74,255,.38) 74%, rgba(255,106,43,.34) 100%);
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Photo vivante : zoom lent, voile par-dessus. */
+.hero, .page > .page-head, .login-photo { --photo: url("/photos/pumpjack.webp"); }
+.hero::before, .page > .page-head::before, .login-photo::before {
+  content: ""; position: absolute; inset: 0; background: var(--photo) center / cover no-repeat; animation: drift 26s ease-in-out infinite alternate; }
+.hero, .page > .page-head { will-change: transform; } /* sans cela, Chrome oublie parfois d'arrondir les coins pendant l'animation */
+.hero::after, .page > .page-head::after, .login-photo::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
+@keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.12) translate(-1.2%, 1%); } }
+
+.hero { background: var(--navy); min-height: 190px; padding: 30px 32px; display: flex; align-items: flex-end; isolation: isolate; box-shadow: 0 18px 40px -18px rgba(14,22,54,.55); }
+.hero::before { background-position: 50% 62%; }
+.hero > div:not(.dust) { position: relative; z-index: 2; } .hero h1 { font-size: 34px; letter-spacing: -.5px; }
+.hero > div:not(.dust) > * { animation: rise .6s var(--ease) backwards; } .hero > div:not(.dust) > :nth-child(2) { animation-delay: .1s; }
+
+.page > .page-head { position: relative; overflow: hidden; isolation: isolate; border-radius: 22px; padding: 26px 28px; min-height: 132px; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+  background: var(--navy); color: #fff; box-shadow: 0 16px 34px -18px rgba(14,22,54,.5); }
+.page > .page-head > * { position: relative; z-index: 2; }
+.page > .page-head h1 { font-size: 30px; letter-spacing: -.4px; } .page > .page-head p { margin: 0; max-width: 560px; }
+.page > .page-head .muted { color: rgba(255,255,255,.9); }
+[data-section="incidents"] .page-head, [data-section="assistant"] .page-head { --photo: url("/photos/flare.webp"); }
+[data-section="inspections"] .page-head, [data-section="audit"] .page-head { --photo: url("/photos/rig.webp"); }
+[data-section="handovers"] .page-head, [data-section="users"] .page-head { --photo: url("/photos/platform.webp"); }
+[data-section="actions"] .page-head, [data-section="monthly"] .page-head { --photo: url("/photos/dunes.webp"); }
+
+/* Étincelles et sable */
+.dust { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.dust i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; opacity: 0; animation: ember var(--d) linear var(--w) infinite; }
+.dust-embers i { left: var(--x); bottom: -10px; background: #ffb45c; box-shadow: 0 0 8px 1px rgba(255,122,43,.8); }
+@keyframes ember { 0% { transform: translate(0,0); opacity: 0; } 12% { opacity: .9; } 70% { opacity: .5; } 100% { transform: translate(38px,-92vh); opacity: 0; } }
+.dust-sand i { top: var(--y); left: -20px; width: calc(var(--s) * 5); height: 1.5px; background: rgba(255,227,191,.75); animation-name: sand; }
+@keyframes sand { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: .8; } 85% { opacity: .6; } 100% { transform: translateX(105vw); opacity: 0; } }
+
+/* Connexion */
+.login-hero { position: relative; overflow: hidden; isolation: isolate; background: var(--navy); }
+.login-photo { position: absolute; inset: 0; --photo: url("/photos/platform.webp"); --veil: linear-gradient(200deg, rgba(14,22,54,.18) 0%, rgba(109,74,255,.18) 38%, rgba(14,22,54,.9) 100%); }
+.login-hero > :not(.login-photo):not(.dust) { position: relative; z-index: 2; animation: rise .8s var(--ease) backwards; }
+.login-hero { justify-content: flex-end; gap: 14px; } .login-hero .brand { margin-bottom: auto; text-shadow: 0 1px 12px rgba(14,22,54,.5); }
+.login-hero h1 { font-size: clamp(34px, 3.6vw, 52px); letter-spacing: -1px; margin: 0; animation-delay: .12s !important; }
+.login-hero p { font-size: 17px; line-height: 1.5; margin: 0; color: rgba(255,255,255,.92); animation-delay: .22s !important; }
+.login-card { animation: rise .7s var(--ease) .15s backwards; border-radius: 26px; }
+.login-card .alert { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (max-width: 860px) { .login { background: linear-gradient(rgba(14,22,54,.55), rgba(14,22,54,.8)), url("/photos/platform.webp") center / cover; } }
+
+/* Menu : reste à l'écran, photo fondue en bas */
+.sidebar { position: sticky; top: 0; height: 100vh; overflow: hidden auto; isolation: isolate; }
+.sidebar::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 300px; opacity: .55;
+  background: linear-gradient(var(--navy), rgba(14,22,54,.15) 75%), url("/photos/pumpjack.webp") 72% 60% / auto 118%; }
+.sidebar a { transition: background .2s, color .2s, transform .2s var(--ease); } .sidebar a:hover:not(.active) { transform: translateX(4px); }
+.topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.86); backdrop-filter: blur(12px); }
+
+/* Changement de page, listes et cartes qui arrivent l'une après l'autre.
+   « backwards » seulement : une transformation gardée à la fin décalerait les fenêtres en position fixe. */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-14px); } }
+.route { animation: rise .42s var(--ease) backwards; }
+.kpis > *, .charts-grid > *, .grid-cards > *, .stack > *, .action-list > *, .rank > *, .timeline > li, .detail-grid > * { animation: rise .5s var(--ease) backwards; }
+tbody tr { animation: slide-in .38s var(--ease) backwards; }
+:is(.kpis, .charts-grid, .grid-cards, .stack, .action-list, .rank, .timeline, .detail-grid, tbody) > :nth-child(2) { animation-delay: .05s; }
+:is(.kpis, .charts-grid, .grid-cards, .stack, .action-list, .rank, .timeline, .detail-grid, tbody) > :nth-child(3) { animation-delay: .1s; }
+:is(.kpis, .charts-grid, .grid-cards, .stack, .action-list, .rank, .timeline, .detail-grid, tbody) > :nth-child(4) { animation-delay: .15s; }
+:is(.kpis, .charts-grid, .grid-cards, .stack, .action-list, .rank, .timeline, .detail-grid, tbody) > :nth-child(5) { animation-delay: .2s; }
+:is(.kpis, .charts-grid, .grid-cards, .stack, .action-list, .rank, .timeline, .detail-grid, tbody) > :nth-child(n + 6) { animation-delay: .25s; }
+
+/* Appui, survol */
+.btn { transition: background .15s, filter .15s, transform .12s, box-shadow .2s; } .btn:active:not(:disabled) { transform: scale(.96); }
+.btn.primary { position: relative; overflow: hidden; }
+.btn.primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.38) 50%, transparent 60%); transform: translateX(-100%); }
+.btn.primary:hover:not(:disabled)::after { transform: translateX(100%); transition: transform .6s; }
+:is(a, button, input, select, textarea):focus-visible { outline: 3px solid color-mix(in srgb, var(--violet) 55%, transparent); outline-offset: 2px; }
+a.kpi { overflow: hidden; position: relative; } a.kpi:hover { transform: translateY(-4px); }
+a.kpi::after { content: ""; position: absolute; right: -36px; top: -36px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--tone) 26%, transparent), transparent 70%); transition: transform .4s var(--ease); }
+a.kpi:hover::after { transform: scale(1.7); }
+.kpi strong { font-variant-numeric: tabular-nums; }
+.bar span { transform-origin: left; animation: grow .9s var(--ease) backwards; } @keyframes grow { from { transform: scaleX(0); } }
+
+/* IA : trait de lumière pendant l'analyse, puis la case du risque bat trois fois */
+.ai-scan { position: relative; height: 74px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; background: url("/photos/rig.webp") center / cover; }
+.ai-scan::before { content: ""; position: absolute; inset: 0; background: rgba(109,74,255,.35); }
+.ai-scan::after { content: ""; position: absolute; top: 0; bottom: 0; width: 90px; left: -90px; border-right: 2.5px solid #fff; background: linear-gradient(90deg, transparent, rgba(143,85,255,.75)); animation: scan 1.8s ease-in-out infinite alternate; }
+@keyframes scan { to { left: calc(100% - 2px); } }
+.ai-matrix .cell.on { --c: var(--violet); animation: pulse 1.1s .5s 3; }
+.ai-list li, .ai-card .chip { animation: rise .45s var(--ease) .3s backwards; }
+
+/* Fenêtre et confirmation */
+.modal-back, .lightbox { animation: fade .2s; } @keyframes fade { from { opacity: 0; } }
+.modal, .lightbox img { animation: pop .32s var(--ease); } @keyframes pop { from { opacity: 0; transform: scale(.94) translateY(10px); } }
+.bell-menu { animation: pop .22s var(--ease); transform-origin: top right; }
+.toasts { position: fixed; right: 24px; bottom: 24px; z-index: 2000; }
+.toast { display: flex; gap: 14px; align-items: center; min-width: 270px; max-width: 400px; padding: 14px 20px 14px 14px; border-radius: 20px; background: #fff; box-shadow: 0 22px 50px -12px rgba(14,22,54,.4); border: 1px solid var(--line); cursor: pointer; animation: toast-in .5s cubic-bezier(.2,1.3,.4,1); }
+.toast div { display: grid; gap: 2px; } .toast span { font-size: 13.5px; color: var(--muted); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(40px) scale(.9); } }
+.toast-ring { fill: #e7faf5; stroke: var(--ok); stroke-width: 3; stroke-dasharray: 151; animation: draw .5s ease-out backwards; --len: 151; }
+.toast-check { fill: none; stroke: var(--ok); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 36; animation: draw .35s .35s ease-out backwards; --len: 36; }
+@keyframes draw { from { stroke-dashoffset: var(--len); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .dust { display: none; }
+}
+@media print {
+  .page > .page-head, .hero { background: none; color: #000; box-shadow: none; min-height: 0; padding: 0; }
+  .page > .page-head::before, .page > .page-head::after, .hero::before, .hero::after, .dust, .toasts { display: none !important; }
+  .page > .page-head .muted { color: #444; }
+  .route, .route * { animation: none !important; }
+}

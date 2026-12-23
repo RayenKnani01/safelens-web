@@ -1,3 +1,4 @@
+import { useToast } from "../components/Toast";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
@@ -105,6 +106,7 @@ function PlanForm({ lists, people, sites, onDone, onError }: { lists: Checklist[
   const [templateId, setTemplate] = useState("");
   const [assigneeId, setAssignee] = useState("");
   const [siteId, setSite] = useState("");
+  const toast = useToast();
   const [dueDate, setDue] = useState(tomorrow());
   const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
@@ -113,6 +115,7 @@ function PlanForm({ lists, people, sites, onDone, onError }: { lists: Checklist[
     try {
       await inspectionsApi.plan({ templateId, assigneeId, dueDate, siteId: siteId || undefined });
       setTemplate(""); setAssignee(""); onDone();
+      toast("Inspection planifiée", "L’inspecteur est prévenu dans l’application.");
     } catch (err) { onError((err as Error).message); } finally { setBusy(false); }
   };
   return (
@@ -163,6 +166,7 @@ function InspectionDetail({ item, onClose }: { item: Inspection; onClose: () => 
 }
 
 function ChecklistEditor({ onSaved, onError }: { onSaved: () => void; onError: (m: string) => void }) {
+  const toast = useToast();
   const [name, setName] = useState("");
   const [rows, setRows] = useState<{ text: string; severity: Severity }[]>([{ text: "", severity: "medium" }]);
   const set = (n: number, patch: Partial<{ text: string; severity: Severity }>) => setRows(rows.map((r, i) => (i === n ? { ...r, ...patch } : r)));
@@ -171,6 +175,7 @@ function ChecklistEditor({ onSaved, onError }: { onSaved: () => void; onError: (
     try {
       await inspectionsApi.createChecklist({ name, items: rows.filter((r) => r.text.trim()) });
       setName(""); setRows([{ text: "", severity: "medium" }]); onSaved();
+      toast("Check-list enregistrée", name);
     } catch (err) { onError((err as Error).message); }
   };
   return (
@@ -208,6 +213,7 @@ function SchedulesTab({ canPlan, lists, people, sites, onError }: {
   const [siteId, setSite] = useState("");
   const [frequency, setFrequency] = useState<"weekly" | "monthly">("weekly");
   const [weekday, setWeekday] = useState(1);
+  const toast = useToast();
   const [dayOfMonth, setDayOfMonth] = useState(1);
   const [busy, setBusy] = useState(false);
   const load = () => inspectionsApi.schedules().then(setItems).catch((e) => onError(e.message));
@@ -220,6 +226,7 @@ function SchedulesTab({ canPlan, lists, people, sites, onError }: {
       await inspectionsApi.createSchedule({ templateId, assigneeId, siteId: siteId || undefined, frequency,
         ...(frequency === "weekly" ? { weekday } : { dayOfMonth }) });
       setTemplate(""); setAssignee(""); load();
+      toast("Récurrence créée");
     } catch (err) { onError((err as Error).message); } finally { setBusy(false); }
   };
   const rule = (s: Schedule) => s.frequency === "weekly" ? `Chaque ${WEEKDAYS[s.weekday - 1]}` : `Le ${s.dayOfMonth} de chaque mois`;
