@@ -16,6 +16,8 @@ import { IncidentDetailPage } from "./pages/IncidentDetailPage";
 import { IncidentsPage } from "./pages/IncidentsPage";
 import { InvitationPage } from "./pages/InvitationPage";
 import { LoginPage } from "./pages/LoginPage";
+import { PermitDetailPage } from "./pages/PermitDetailPage";
+import { PermitsPage } from "./pages/PermitsPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { UsersPage } from "./pages/UsersPage";
 
@@ -35,6 +37,8 @@ export default function App() {
             <Route path="incidents/:id" element={<IncidentDetailPage />} />
             <Route path="actions" element={<ActionsPage />} />
             <Route path="inspections" element={<InspectionsPage />} />
+            <Route path="permits" element={<PermitsPage />} />
+            <Route path="permits/:id" element={<PermitDetailPage />} />
             <Route path="handovers" element={<HandoversPage />} />
             <Route path="assistant" element={<AssistantPage />} />
             <Route path="monthly" element={<MonthlyPage />} />
