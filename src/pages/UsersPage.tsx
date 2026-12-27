@@ -1,132 +1,173 @@
-import { useToast } from "../components/Toast";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import { ALL_SITES, ApproveDialog, InviteCodeDialog, InviteDialog, ManageDialog, RejectDialog, ROLES } from "../components/AccountDialogs";
+import { AccountSettings } from "../components/AccountSettings";
+import { ConfirmButton } from "../components/Modal";
 import { SitesPicker } from "../components/SitesPicker";
-import { ROLE_LABELS, settingsApi, usersApi, type Role, type User } from "../lib/api";
+import { useToast } from "../components/Toast";
+import { ROLE_LABELS, settingsApi, usersApi, type AccountStatus, type AdminUser, type AppSettings, type InviteResult, type Role } from "../lib/api";
 import { sitesApi, type Site } from "../lib/sites";
 
-const ROLES = Object.keys(ROLE_LABELS) as Role[];
-/** Ces rôles suivent tous les sites : pas besoin de leur en affecter. */
-const ALL_SITES: Role[] = ["hse_manager", "viewer", "admin"];
-const EMPTY = { fullName: "", email: "", password: "", role: "inspector" as Role };
+type Tab = AccountStatus | "settings";
+type Open = { kind: "approve" | "reject" | "manage" | "sites"; user: AdminUser } | { kind: "invite" } | { kind: "code"; result: InviteResult } | null;
 
+const day = (s: string | null) => (s ? new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—");
+
+/** Demandes à valider, comptes, invitations et réglages (administrateur). */
 export function UsersPage() {
   const toast = useToast();
-  const [users, setUsers] = useState<User[]>([]);
-  const [form, setForm] = useState(EMPTY);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { user: me } = useAuth();
+  const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [sites, setSites] = useState<Site[]>([]);
-  const [max, setMax] = useState(4);
-  const [editing, setEditing] = useState<User | null>(null);
+  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [tab, setTab] = useState<Tab | null>(null);
+  const [open, setOpen] = useState<Open>(null);
+  const [q, setQ] = useState("");
+  const [error, setError] = useState("");
+  const max = settings?.maxSitesPerUser ?? 4;
 
-  const load = () => usersApi.list().then(setUsers).catch((e) => setError(e.message));
   useEffect(() => {
-    load();
+    // Le nombre de demandes décide de l'onglet ouvert, une seule fois.
+    usersApi.list().then((l) => { setUsers(l); setTab((t) => t ?? (l.some((u) => u.status === "pending") ? "pending" : "active")); }).catch((e) => setError(e.message));
     sitesApi.list().then(setSites).catch(() => undefined);
-    settingsApi.get().then((s) => setMax(s.maxSitesPerUser)).catch(() => undefined);
+    settingsApi.get().then(setSettings).catch((e) => setError(e.message));
   }, []);
+  useEffect(() => { window.dispatchEvent(new Event("safelens:accounts")); }, [users]);
 
-  const changeMax = async (n: number) => {
-    if (!Number.isInteger(n) || n < 1 || n > 50) return;
+  const put = (u: AdminUser) => setUsers((l) => (l ?? []).some((x) => x.id === u.id) ? l!.map((x) => (x.id === u.id ? u : x)) : [u, ...(l ?? [])]);
+  const act = async (fn: () => Promise<void>) => {
     setError("");
-    try {
-      setMax((await settingsApi.update({ maxSitesPerUser: n })).maxSitesPerUser);
-      toast("Maximum enregistré", `${n} site(s) par personne`);
-    } catch (err) { setError((err as Error).message); }
+    try { await fn(); return true; } catch (e) { setError((e as Error).message); return false; }
   };
   /** Sites encore actifs : un ancien compte peut pointer vers un site désactivé. */
-  const activeSites = (u: User) => sites.filter((s) => u.siteIds.includes(s.id));
-
-  const create = async (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setBusy(true);
-    try {
-      await usersApi.create(form);
-      toast("Compte créé", form.fullName);
-      setForm(EMPTY);
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Création impossible");
-    } finally {
-      setBusy(false);
-    }
+  const activeSites = (u: AdminUser) => sites.filter((s) => u.siteIds.includes(s.id));
+  const update = (u: AdminUser, body: { role?: Role; siteIds?: string[] }) => act(async () => put(await usersApi.update(u.id, body)));
+  const invited = (r: InviteResult) => {
+    put(r.user);
+    setTab("invited");
+    if (r.code) setTimeout(() => setOpen({ kind: "code", result: r }));
+    else if (r.sent) toast(settings?.mail === "console" ? "Invitation dans la fenêtre du serveur" : "Invitation envoyée", r.user.email);
+    else setError(`L'e-mail n'a pas pu partir vers ${r.user.email}. Cliquez sur « Renvoyer » dans un instant.`);
   };
+  const remove = (u: AdminUser) => act(async () => { await usersApi.remove(u.id); setUsers((l) => l!.filter((x) => x.id !== u.id)); toast("Supprimé", u.email); });
 
-  const update = async (u: User, patch: Partial<Pick<User, "role" | "isActive" | "siteIds">>) => {
-    setError("");
-    try {
-      const updated = await usersApi.update(u.id, patch);
-      setUsers((list) => list.map((x) => (x.id === u.id ? updated : x)));
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Mise à jour impossible");
-      return false;
-    }
+  const by = (s: AccountStatus) => (users ?? []).filter((u) => u.status === s);
+  const shown = (s: AccountStatus) => {
+    const k = q.trim().toLowerCase();
+    return by(s).filter((u) => !k || `${u.fullName} ${u.email}`.toLowerCase().includes(k));
   };
+  const tabs: [Tab, string][] = [
+    ["pending", `Demandes (${by("pending").length})`], ["active", `Comptes (${by("active").length})`], ["invited", `Invitations (${by("invited").length})`],
+    ...(by("rejected").length ? [["rejected", `Refusées (${by("rejected").length})`] as [Tab, string]] : []), ["settings", "Réglages"],
+  ];
 
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h1>Utilisateurs</h1>
-          <p className="muted">Comptes, rôles et sites où chacun travaille.</p>
+          <p className="muted">Demandes, comptes, rôles et sites où chacun travaille.</p>
         </div>
-        <label className="max-sites">
-          Sites maximum par personne
-          <input type="number" min={1} max={50} value={max} onChange={(e) => setMax(Number(e.target.value))}
-            onBlur={(e) => changeMax(Number(e.target.value))} />
-        </label>
+        <button className="btn primary" onClick={() => setOpen({ kind: "invite" })}>Inviter une personne</button>
       </div>
+      {settings?.mail === "off" && tab !== "settings" && <div className="alert">Les e-mails ne sont pas configurés : personne ne peut demander de compte ni récupérer son mot de passe. Voir « Réglages ».</div>}
       {error && <div className="alert" role="alert">{error}</div>}
+      <div className="tabs">{tabs.map(([k, l]) => <button key={k} className={`tab ${tab === k ? "active" : ""}`} onClick={() => setTab(k)}>{l}</button>)}</div>
 
-      <form className="card form-row" onSubmit={create}>
-        <input placeholder="Nom complet" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
-        <input placeholder="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <input placeholder="Mot de passe (8+)" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-        <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
-          {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-        </select>
-        <button className="btn primary" disabled={busy}>Ajouter</button>
-      </form>
+      {users === null ? !error && <p className="muted">Chargement…</p> : (
+        <>
+          {(tab === "pending" || tab === "rejected") && (by(tab).length === 0 ? <div className="card empty">Aucune demande en attente.</div> : (
+            <div className="grid-cards">
+              {by(tab).map((u) => (
+                <div key={u.id} className="card request-card">
+                  <div className="request-who">
+                    <div className="avatar" aria-hidden="true">{u.fullName[0]?.toUpperCase()}</div>
+                    <div><strong>{u.fullName}</strong><div className="muted small">{u.email} · adresse vérifiée</div></div>
+                  </div>
+                  <div className="small">Souhaite être <strong>{ROLE_LABELS[u.role].toLowerCase()}</strong> · {day(u.createdAt)}</div>
+                  {u.requestNote && <blockquote>{u.requestNote}</blockquote>}
+                  <div className="row-end">
+                    {tab === "pending" ? <button className="btn ghost" onClick={() => setOpen({ kind: "reject", user: u })}>Refuser</button>
+                      : <ConfirmButton label="Supprimer" className="btn ghost" onConfirm={() => remove(u)} />}
+                    <button className="btn primary" onClick={() => setOpen({ kind: "approve", user: u })}>{tab === "pending" ? "Valider" : "Valider quand même"}</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
 
-      <div className="card table-wrap">
-        <table>
-          <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Sites</th><th>Statut</th></tr></thead>
-          <tbody>
-            {users.map((u) => (
-              <tr key={u.id}>
-                <td>{u.fullName}</td>
-                <td className="muted">{u.email}</td>
-                <td>
-                  <select value={u.role} onChange={(e) => update(u, { role: e.target.value as Role })}>
-                    {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-                  </select>
-                </td>
-                <td>
-                  {ALL_SITES.includes(u.role) ? <span className="muted small">Tous les sites</span> : (
-                    <button className="site-cell" onClick={() => setEditing(u)} title="Modifier les sites">
-                      {activeSites(u).length ? activeSites(u).map((s) => <span key={s.id} className="tag">{s.name}</span>) : <span className="late small">Aucun site</span>}
-                      <span className="link small">Modifier</span>
-                    </button>
-                  )}
-                </td>
-                <td>
-                  <button className={`pill ${u.isActive ? "ok" : "off"}`} onClick={() => update(u, { isActive: !u.isActive })}>
-                    {u.isActive ? "Actif" : "Désactivé"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {editing && (
-        <SitesPicker name={editing.fullName} sites={sites} value={activeSites(editing).map((s) => s.id)} max={max} onClose={() => setEditing(null)}
-          onSave={async (siteIds) => {
-            if (await update(editing, { siteIds })) { toast("Sites enregistrés", editing.fullName); }
-            setEditing(null);
-          }} />
+          {tab === "active" && (
+            <>
+              <input type="search" aria-label="Chercher un compte" placeholder="Chercher un nom ou un email" value={q} onChange={(e) => setQ(e.target.value)} />
+              <div className="card table-wrap">
+                <table>
+                  <thead><tr><th>Nom</th><th>Rôle</th><th>Sites</th><th>Dernière connexion</th><th>Statut</th><th /></tr></thead>
+                  <tbody>
+                    {shown("active").map((u) => (
+                      <tr key={u.id}>
+                        <td><strong>{u.fullName}</strong><div className="muted small">{u.email}</div></td>
+                        <td>
+                          <select aria-label={`Rôle de ${u.fullName}`} value={u.role} disabled={u.id === me?.id} onChange={(e) => update(u, { role: e.target.value as Role })}>
+                            {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                          </select>
+                        </td>
+                        <td>
+                          {ALL_SITES.includes(u.role) ? <span className="muted small">Tous les sites</span> : (
+                            <button className="site-cell" onClick={() => setOpen({ kind: "sites", user: u })} title="Modifier les sites">
+                              {activeSites(u).length ? activeSites(u).map((s) => <span key={s.id} className="tag">{s.name}</span>) : <span className="late small">Aucun site</span>}
+                              <span className="link small">Modifier</span>
+                            </button>
+                          )}
+                        </td>
+                        <td className="small nowrap">{u.lastLoginAt ? day(u.lastLoginAt) : <span className="muted">Jamais</span>}</td>
+                        <td>
+                          {u.lockedUntil ? <span className="pill p-late">Bloqué</span> : u.isActive ? <span className="pill p-verified">Actif</span> : <span className="pill off">Désactivé</span>}
+                        </td>
+                        <td><button className="btn outline small" onClick={() => setOpen({ kind: "manage", user: u })}>Gérer</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {shown("active").length === 0 && <p className="empty">Aucun compte trouvé.</p>}
+              </div>
+            </>
+          )}
+
+          {tab === "invited" && (by("invited").length === 0 ? <div className="card empty">Aucune invitation en attente.</div> : (
+            <div className="card table-wrap">
+              <table>
+                <thead><tr><th>Nom</th><th>Rôle</th><th>Invité le</th><th /></tr></thead>
+                <tbody>
+                  {by("invited").map((u) => (
+                    <tr key={u.id}>
+                      <td><strong>{u.fullName}</strong><div className="muted small">{u.email}</div></td>
+                      <td>{ROLE_LABELS[u.role]}</td>
+                      <td className="small nowrap">{day(u.createdAt)}</td>
+                      <td>
+                        <div className="row-end">
+                          <button className="btn outline small" title="L'ancien code ne marchera plus" onClick={() => act(async () => invited(await usersApi.reinvite(u.id)))}>Renvoyer un code</button>
+                          <ConfirmButton label="Annuler" confirm="Annuler l'invitation ?" className="btn ghost small" onConfirm={() => remove(u)} />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+
+          {tab === "settings" && settings && <AccountSettings settings={settings} onChange={setSettings} />}
+        </>
+      )}
+
+      {open?.kind === "approve" && <ApproveDialog user={open.user} sites={sites} max={max} onClose={() => setOpen(null)} onDone={(u) => { put(u); toast("Compte validé", u.fullName); }} />}
+      {open?.kind === "reject" && <RejectDialog user={open.user} onClose={() => setOpen(null)} onDone={(u) => { put(u); toast("Demande refusée", u.fullName); }} />}
+      {open?.kind === "invite" && <InviteDialog sites={sites} max={max} onClose={() => setOpen(null)} onDone={invited} />}
+      {open?.kind === "code" && <InviteCodeDialog result={open.result} onClose={() => setOpen(null)} />}
+      {open?.kind === "manage" && <ManageDialog user={open.user} self={open.user.id === me?.id} onClose={() => setOpen(null)} onChange={put} onNotice={(t) => toast(t, open.user.fullName)} />}
+      {open?.kind === "sites" && (
+        <SitesPicker name={open.user.fullName} sites={sites} value={activeSites(open.user).map((s) => s.id)} max={max} onClose={() => setOpen(null)}
+          onSave={async (siteIds) => { if (await update(open.user, { siteIds })) toast("Sites enregistrés", open.user.fullName); setOpen(null); }} />
       )}
     </div>
   );

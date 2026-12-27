@@ -38,6 +38,7 @@ export function NotificationBell() {
     else if (n.kind.startsWith("inspection_")) navigate("/inspections");
     else if (n.kind === "handover_posted") navigate("/handovers");
     else if (n.kind === "monthly_report") navigate("/monthly");
+    else if (n.kind === "account_requested") navigate("/users");
   };
 
   return (

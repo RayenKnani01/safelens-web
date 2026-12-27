@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { authApi, setUnauthorizedHandler, tokenStore, WEB_ROLES, ApiError, type User } from "../lib/api";
+import { ApiError, authApi, deviceStore, setUnauthorizedHandler, tokenStore, WEB_ROLES, type LoginChallenge, type Tokens, type User } from "../lib/api";
 
 interface AuthState {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  /** Rend une demande de code sur un nouvel appareil, sinon la personne est connectée. */
+  login: (email: string, password: string) => Promise<LoginChallenge | null>;
+  verify: (email: string, challengeId: string, code: string) => Promise<void>;
+  setUser: (u: User) => void;
   logout: () => void;
 }
 
@@ -14,32 +17,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const logout = useCallback(() => {
+  const forget = useCallback(() => {
     tokenStore.clear();
     setUser(null);
   }, []);
+  /** Ferme aussi la session sur le serveur ; hors ligne, elle expirera seule. */
+  const logout = useCallback(() => {
+    void authApi.logout().catch(() => undefined);
+    forget();
+  }, [forget]);
 
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(forget);
     if (!tokenStore.get()) {
       setLoading(false);
       return;
     }
-    authApi.me().then(setUser).catch(logout).finally(() => setLoading(false));
-  }, [logout]);
+    authApi.me().then(setUser).catch(forget).finally(() => setLoading(false));
+  }, [forget]);
 
-  const login = async (email: string, password: string) => {
-    const { accessToken } = await authApi.login(email, password);
-    tokenStore.set(accessToken);
+  const enter = async (t: Tokens) => {
+    tokenStore.set(t.accessToken);
     const me = await authApi.me();
     if (!WEB_ROLES.includes(me.role)) {
-      tokenStore.clear();
-      throw new ApiError(403, "Les inspecteurs utilisent l'application mobile SafeLens.");
+      logout();
+      throw new ApiError(403, "Les inspecteurs utilisent l'application mobile SafeLens.", "mobile_only");
     }
     setUser(me);
   };
 
-  return <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>;
+  const login = async (email: string, password: string) => {
+    const res = await authApi.login(email, password);
+    if (res.otpRequired) return res;
+    await enter(res);
+    return null;
+  };
+
+  const verify = async (email: string, challengeId: string, code: string) => {
+    const res = await authApi.verifyLogin(challengeId, code);
+    if (res.deviceToken) deviceStore.set(email, res.deviceToken);
+    await enter(res);
+  };
+
+  return <AuthContext.Provider value={{ user, loading, login, verify, setUser, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
