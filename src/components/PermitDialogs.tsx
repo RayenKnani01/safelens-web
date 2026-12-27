@@ -7,19 +7,8 @@ import {
 } from "../lib/permits";
 import type { Site } from "../lib/sites";
 import { AssigneeOptions } from "./AssigneeOptions";
+import { useSend } from "./FormDialogs";
 import { Modal } from "./Modal";
-
-/** Envoi avec son attente et son erreur ; ferme la fenêtre si tout va bien. */
-function useSend(onDone: (p: PermitDetail) => void) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const send = async (fn: () => Promise<PermitDetail>) => {
-    setBusy(true);
-    setError("");
-    try { onDone(await fn()); } catch (e) { setError((e as Error).message); setBusy(false); }
-  };
-  return { busy, error, send };
-}
 
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -98,28 +87,6 @@ export function PermitFormDialog({ sites, copy, onClose, onDone }: { sites: Site
         <div className="row-end">
           <button type="button" className="btn ghost" onClick={onClose}>Annuler</button>
           <button className="btn primary" disabled={busy || missing.length > 0}>{busy ? "Envoi…" : "Demander le permis"}</button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-/** Signer, refuser, arrêter, reprendre, annuler : un texte et un bouton. */
-export function TextDialog({ title, label, hint, action, danger, required, onSend, onClose, onDone }: {
-  title: string; label: string; hint?: string; action: string; danger?: boolean; required?: boolean;
-  onSend: (text: string) => Promise<PermitDetail>; onClose: () => void; onDone: (p: PermitDetail) => void;
-}) {
-  const [text, setText] = useState("");
-  const { busy, error, send } = useSend(onDone);
-  return (
-    <Modal title={title} onClose={onClose}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); void send(() => onSend(text.trim())); }}>
-        {hint && <p className="muted small">{hint}</p>}
-        <label>{label}{!required && " (facultatif)"}<textarea rows={3} autoFocus maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></label>
-        {error && <div className="alert" role="alert">{error}</div>}
-        <div className="row-end">
-          <button type="button" className="btn ghost" onClick={onClose}>Retour</button>
-          <button className={`btn ${danger ? "outline danger" : "primary"}`} disabled={busy || (required && text.trim().length < 3)}>{busy ? "Envoi…" : action}</button>
         </div>
       </form>
     </Modal>

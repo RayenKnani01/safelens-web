@@ -18,6 +18,7 @@ import { InvitationPage } from "./pages/InvitationPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PermitDetailPage } from "./pages/PermitDetailPage";
 import { PermitsPage } from "./pages/PermitsPage";
+import { PpePage } from "./pages/PpePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { UsersPage } from "./pages/UsersPage";
 
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="inspections" element={<InspectionsPage />} />
             <Route path="permits" element={<PermitsPage />} />
             <Route path="permits/:id" element={<PermitDetailPage />} />
+            <Route path="ppe" element={<PpePage />} />
             <Route path="handovers" element={<HandoversPage />} />
             <Route path="assistant" element={<AssistantPage />} />
             <Route path="monthly" element={<MonthlyPage />} />

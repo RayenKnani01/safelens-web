@@ -34,6 +34,7 @@ export function Layout() {
           <NavLink to="/actions">Actions correctives</NavLink>
           <NavLink to="/inspections">Inspections</NavLink>
           <NavLink to="/permits">Permis de travail</NavLink>
+          <NavLink to="/ppe">EPI</NavLink>
           <NavLink to="/handovers">Passations</NavLink>
           <div className="nav-sep">Intelligence</div>
           <NavLink to="/assistant">Assistant HSE</NavLink>
