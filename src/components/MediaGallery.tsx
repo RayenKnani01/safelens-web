@@ -5,7 +5,7 @@ import { incidentsApi, type MediaItem } from "../lib/incidents";
 const LANG: Record<string, string> = { fr: "français", ar: "arabe", en: "anglais" };
 
 /** Charge un fichier protégé et libère l'URL locale au démontage. */
-function useBlobUrl(path: string) {
+export function useBlobUrl(path: string) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {

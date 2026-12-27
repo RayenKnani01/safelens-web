@@ -50,6 +50,8 @@ export interface AppNotification {
   body: string;
   incidentId: string | null;
   actionId: string | null;
+  /** Autre objet concerné (inspection, permis…). */
+  targetId: string | null;
   read: boolean;
   createdAt: string;
 }
@@ -61,9 +63,11 @@ export const notificationsApi = {
 };
 
 /** Télécharge la fiche PDF d'un incident. */
-export async function downloadIncidentPdf(id: string, reference: string) {
+export const downloadIncidentPdf = (id: string, reference: string) => downloadPdf(`/incidents/${id}/pdf`, reference);
+
+export async function downloadPdf(path: string, reference: string) {
   const token = tokenStore.get();
-  const res = await fetch(`/api/incidents/${id}/pdf`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await fetch(`/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!res.ok) throw new ApiError(res.status, `PDF indisponible (${res.status})`);
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");

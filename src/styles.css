@@ -426,3 +426,30 @@ a.kpi:hover::after { transform: scale(1.7); }
 .session-icon { font-size: 20px; }
 [data-section="account"] .page-head { --photo: url("/photos/dunes.webp"); }
 @media (max-width: 1000px) { .account-grid, .two-fields { grid-template-columns: 1fr; } }
+
+/* ---- Permis de travail ---- */
+[data-section="permits"] .page-head { --photo: url("/photos/rig.webp"); }
+.section-title { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; font-size: 17px; } .section-title:first-of-type { margin-top: 4px; }
+.section-title .count { min-width: 24px; padding: 1px 8px; border-radius: 99px; background: #eeeaff; color: var(--violet); font-size: 13px; text-align: center; }
+.permit-card { display: grid; gap: 10px; align-content: start; color: inherit; text-decoration: none; border-left: 5px solid var(--edge, var(--line)); transition: transform .2s var(--ease), box-shadow .2s; }
+.permit-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(14,22,54,.1); }
+.permit-card.active { --edge: var(--ok); } .permit-card.stopped { --edge: var(--red); } .permit-card.waiting { --edge: var(--amber); } .permit-card.ready { --edge: var(--violet); }
+.permit-top { display: flex; gap: 12px; align-items: flex-start; } .permit-top > div { min-width: 0; flex: 1; } .permit-top strong { display: block; overflow-wrap: anywhere; }
+.permit-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; background: var(--bg); }
+.permit-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.span-bar { height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; } .span-bar i { display: block; height: 100%; border-radius: 9px; background: var(--ok); } .span-bar.short i { background: var(--amber); } .span-bar.over i { background: var(--red); }
+.type-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.type-grid button { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.type-grid button.on { border-color: var(--violet); background: #f5f2ff; } .type-grid small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.half-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.notice { padding: 13px 16px; border-radius: 12px; border: 1px solid #ffd89a; background: #fff8ea; font-size: 14px; } .notice.bad { border-color: #fda4ac; background: #fff1f2; } .notice.good { border-color: #a5e8d8; background: #effbf7; }
+.notice ul { margin: 6px 0 0; padding-left: 18px; } .notice a { color: var(--orange-2); font-weight: 600; }
+.check-list { list-style: none; margin: 0; padding: 0; display: grid; } .check-list li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; } .check-list li:first-child { border-top: 0; }
+.check-list .mark { font-weight: 800; color: var(--muted); } .check-list .ok .mark { color: var(--ok); }
+.check-ask { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; } .check-ask.done { border-color: #a5e8d8; background: #f6fdfb; }
+.check-ask > div { display: flex; gap: 12px; align-items: center; justify-content: space-between; } .check-ask .choice { display: flex; gap: 6px; flex: none; }
+.choice button { border: 1.5px solid var(--line); background: #fff; border-radius: 9px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; } .choice button.on { background: var(--ok); border-color: var(--ok); color: #fff; } .choice button.on.na { background: var(--muted); border-color: var(--muted); }
+.gas-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .gas-grid input.bad { border-color: var(--red); background: #fff1f2; }
+.permit-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .permit-photos img { width: 100%; height: 110px; object-fit: cover; border-radius: 12px; display: block; } .permit-photos figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; } .permit-photos figure { margin: 0; }
+.permit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 700px) { .half-fields { grid-template-columns: 1fr; } .gas-grid { grid-template-columns: 1fr 1fr; } }

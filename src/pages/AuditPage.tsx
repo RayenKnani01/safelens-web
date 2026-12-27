@@ -4,7 +4,7 @@ import { type AuditEntry, auditApi } from "../lib/extensions";
 
 const ENTITIES: [string, string][] = [
   ["", "Tout"], ["auth", "Connexions et comptes"], ["incident", "Incidents"], ["action", "Actions"], ["inspection", "Inspections"],
-  ["checklist", "Check-lists"], ["handover", "Passations"], ["user", "Utilisateurs"], ["assistant", "Assistant"],
+  ["permit", "Permis de travail"], ["checklist", "Check-lists"], ["handover", "Passations"], ["user", "Utilisateurs"], ["assistant", "Assistant"],
 ];
 
 /** Actions de compte en clair ; les autres gardent leur nom technique. */
@@ -16,6 +16,9 @@ const LABELS: Record<string, string> = {
   "auth.totp_disabled": "Application d'authentification retirée", "auth.logout_others": "Autres appareils déconnectés", "auth.logout_device": "Appareil déconnecté",
   "user.invite": "Invitation envoyée", "user.approve": "Compte validé", "user.reject": "Demande refusée", "user.unlock": "Compte débloqué",
   "user.logout": "Personne déconnectée", "user.reset_totp": "Application d'authentification retirée", "user.update": "Compte modifié", "user.delete": "Demande ou invitation supprimée",
+  "permit.create": "Permis demandé", "permit.approve": "Permis signé", "permit.reject": "Permis refusé", "permit.cancel": "Permis annulé",
+  "permit.gas_test": "Mesure de gaz", "permit.start": "Travail commencé", "permit.suspend": "Travail arrêté", "permit.resume": "Reprise autorisée",
+  "permit.hand_back": "Zone rendue", "permit.close": "Zone vérifiée", "permit.photo": "Photo du chantier",
   "setting.update": "Réglages modifiés", "setting.test_mail": "E-mail d'essai",
 };
 const label = (action: string) => {
