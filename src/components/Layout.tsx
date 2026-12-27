@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ROLE_LABELS, usersApi } from "../lib/api";
+import { EmergencyBanner } from "./EmergencyBanner";
 import { NotificationBell } from "./NotificationBell";
 
 /** Demandes de compte en attente, pour l'administrateur (relu à chaque page et après une décision). */
@@ -30,6 +31,7 @@ export function Layout() {
         <div className="brand"><span className="brand-mark">S</span> SafeLens</div>
         <nav>
           <NavLink to="/" end>Tableau de bord</NavLink>
+          <NavLink to="/emergencies">Urgence</NavLink>
           <NavLink to="/incidents">Incidents</NavLink>
           <NavLink to="/actions">Actions correctives</NavLink>
           <NavLink to="/inspections">Inspections</NavLink>
@@ -59,6 +61,7 @@ export function Layout() {
             <button className="btn ghost" onClick={logout}>Déconnexion</button>
           </div>
         </header>
+        <EmergencyBanner />
         <div key={pathname} className="route"><Outlet /></div>
       </div>
     </div>
