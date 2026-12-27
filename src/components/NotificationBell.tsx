@@ -39,6 +39,7 @@ export function NotificationBell() {
     else if (n.kind === "handover_posted") navigate("/handovers");
     else if (n.kind === "monthly_report") navigate("/monthly");
     else if (n.kind.startsWith("permit_")) navigate(n.targetId ? `/permits/${n.targetId}` : "/permits");
+    else if (n.kind.startsWith("ppe_")) navigate(n.kind === "ppe_low_stock" ? "/ppe" : n.kind === "ppe_check_due" ? "/ppe?tab=units" : "/ppe?tab=issues");
     else if (n.kind === "account_requested") navigate("/users");
   };
 

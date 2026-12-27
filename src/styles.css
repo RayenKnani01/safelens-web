@@ -453,3 +453,19 @@ a.kpi:hover::after { transform: scale(1.7); }
 .permit-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .permit-photos img { width: 100%; height: 110px; object-fit: cover; border-radius: 12px; display: block; } .permit-photos figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; } .permit-photos figure { margin: 0; }
 .permit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 700px) { .half-fields { grid-template-columns: 1fr; } .gas-grid { grid-template-columns: 1fr 1fr; } }
+/* EPI */
+[data-section="ppe"] .page-head { --photo: url("/photos/platform.webp"); }
+.ppe-kpis .kpi { text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ppe-bar, .ppe-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; } .ppe-tools form { display: flex; gap: 8px; align-items: end; margin-left: auto; } .ppe-tools input { width: 90px; }
+.ppe-tools label { display: flex; align-items: center; gap: 8px; }
+.ppe-count { display: grid; grid-template-columns: 140px 1fr auto; gap: 10px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.ppe-qty { font-weight: 700; font-size: 16px; min-width: 34px; text-align: left; }
+.ppe-missing ul { list-style: none; margin: 0; padding: 0; display: grid; } .ppe-missing li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); } .ppe-missing li:first-child { border-top: 0; }
+.ppe-missing li > strong { font-size: 20px; color: var(--violet); }
+.choice { display: flex; flex-wrap: wrap; gap: 6px; } .choice button.on.bad { background: var(--red); border-color: var(--red); }
+@media (max-width: 700px) { .ppe-count { grid-template-columns: 1fr; } .ppe-tools form { margin-left: 0; } .ppe-missing li { grid-template-columns: 30px 1fr; } .ppe-missing li > :last-child { grid-column: 2; } }
+.pill { white-space: nowrap; } .modal .card-head { flex-wrap: nowrap; } .ppe-missing h2 { font-size: 17px; }
+@media (max-width: 700px) {
+  .ppe-kpis { grid-template-columns: repeat(3, 1fr); gap: 8px; } .ppe-kpis .kpi { padding: 12px; align-content: space-between; } .ppe-kpis strong { font-size: 24px; }
+  .bell-menu { position: fixed; top: 70px; left: 12px; right: 12px; width: auto; }
+}

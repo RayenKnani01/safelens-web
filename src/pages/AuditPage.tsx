@@ -4,7 +4,7 @@ import { type AuditEntry, auditApi } from "../lib/extensions";
 
 const ENTITIES: [string, string][] = [
   ["", "Tout"], ["auth", "Connexions et comptes"], ["incident", "Incidents"], ["action", "Actions"], ["inspection", "Inspections"],
-  ["permit", "Permis de travail"], ["checklist", "Check-lists"], ["handover", "Passations"], ["user", "Utilisateurs"], ["assistant", "Assistant"],
+  ["permit", "Permis de travail"], ["ppe", "EPI"], ["checklist", "Check-lists"], ["handover", "Passations"], ["user", "Utilisateurs"], ["assistant", "Assistant"],
 ];
 
 /** Actions de compte en clair ; les autres gardent leur nom technique. */
@@ -19,6 +19,8 @@ const LABELS: Record<string, string> = {
   "permit.create": "Permis demandé", "permit.approve": "Permis signé", "permit.reject": "Permis refusé", "permit.cancel": "Permis annulé",
   "permit.gas_test": "Mesure de gaz", "permit.start": "Travail commencé", "permit.suspend": "Travail arrêté", "permit.resume": "Reprise autorisée",
   "permit.hand_back": "Zone rendue", "permit.close": "Zone vérifiée", "permit.photo": "Photo du chantier",
+  "ppe.receive": "Livraison d'EPI", "ppe.count": "Inventaire d'EPI", "ppe.stock": "Seuil d'alerte modifié", "ppe.request": "EPI demandé", "ppe.refuse": "Demande d'EPI refusée",
+  "ppe.cancel": "Demande d'EPI annulée", "ppe.issue": "EPI remis", "ppe.confirm": "Réception confirmée", "ppe.return": "Retour d'EPI", "ppe.unit": "Équipement ajouté", "ppe.check": "Équipement contrôlé",
   "setting.update": "Réglages modifiés", "setting.test_mail": "E-mail d'essai",
 };
 const label = (action: string) => {
