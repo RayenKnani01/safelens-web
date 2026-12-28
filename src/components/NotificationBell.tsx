@@ -33,7 +33,8 @@ export function NotificationBell() {
     setOpen(false);
     if (!n.read) await notificationsApi.read(n.id).catch(() => undefined);
     load();
-    if (n.incidentId) navigate(`/incidents/${n.incidentId}`);
+    if (n.kind.startsWith("emergency_")) navigate(n.targetId ? `/emergencies/${n.targetId}` : "/emergencies");
+    else if (n.incidentId) navigate(`/incidents/${n.incidentId}`);
     else if (n.actionId) navigate("/actions");
     else if (n.kind.startsWith("inspection_")) navigate("/inspections");
     else if (n.kind === "handover_posted") navigate("/handovers");

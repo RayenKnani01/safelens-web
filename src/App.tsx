@@ -11,6 +11,8 @@ import { ToastProvider } from "./components/Toast";
 import { AccountPage } from "./pages/AccountPage";
 import { ActionsPage } from "./pages/ActionsPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { EmergenciesPage } from "./pages/EmergenciesPage";
+import { EmergencyDetailPage } from "./pages/EmergencyDetailPage";
 import { ForgotPage } from "./pages/ForgotPage";
 import { IncidentDetailPage } from "./pages/IncidentDetailPage";
 import { IncidentsPage } from "./pages/IncidentsPage";
@@ -38,6 +40,8 @@ export default function App() {
             <Route path="incidents/:id" element={<IncidentDetailPage />} />
             <Route path="actions" element={<ActionsPage />} />
             <Route path="inspections" element={<InspectionsPage />} />
+            <Route path="emergencies" element={<EmergenciesPage />} />
+            <Route path="emergencies/:id" element={<EmergencyDetailPage />} />
             <Route path="permits" element={<PermitsPage />} />
             <Route path="permits/:id" element={<PermitDetailPage />} />
             <Route path="ppe" element={<PpePage />} />
