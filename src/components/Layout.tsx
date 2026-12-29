@@ -32,6 +32,7 @@ export function Layout() {
         <nav>
           <NavLink to="/" end>Tableau de bord</NavLink>
           <NavLink to="/emergencies">Urgence</NavLink>
+          <NavLink to="/weather">Météo</NavLink>
           <NavLink to="/incidents">Incidents</NavLink>
           <NavLink to="/actions">Actions correctives</NavLink>
           <NavLink to="/inspections">Inspections</NavLink>

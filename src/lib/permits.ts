@@ -1,6 +1,7 @@
 import { downloadPdf } from "./actions";
 import { api } from "./api";
 import type { Severity } from "./incidents";
+import type { WorkRisk } from "./weather";
 
 export type PermitType = "hot_work" | "confined_space" | "height" | "excavation" | "electrical" | "lifting" | "cold_work";
 export type PermitStatus = "requested" | "hse_review" | "approved" | "active" | "suspended" | "expired" | "handed_back" | "closed" | "rejected" | "cancelled";
@@ -27,7 +28,9 @@ export interface Permit {
   events: { event: string; at: string; by: Ref | null; comment: string }[];
   photos: { id: string; stage: "before" | "after"; url: string }[];
   createdAt: string;
-  can: Record<"approve" | "reject" | "cancel" | "gasTest" | "start" | "suspend" | "resume" | "handBack" | "close" | "photo", boolean>;
+  can: Record<"approve" | "reject" | "cancel" | "gasTest" | "start" | "suspend" | "resume" | "handBack" | "close" | "photo" | "reschedule", boolean>;
+  /** Dangers météo prévus pendant ces travaux. */
+  weather: WorkRisk[];
 }
 export interface PermitDetail extends Permit {
   conflicts: { id: string; reference: string; type: PermitType; title: string; place: string; startAt: string; endAt: string; status: PermitStatus; incompatible: boolean }[];
@@ -49,7 +52,7 @@ export const PERMIT_STATUS: Record<PermitStatus, [string, string]> = {
   suspended: ["Suspendu", "p-late"], expired: ["Expiré", "p-late"], handed_back: ["Rendu, à vérifier", "p-open"], closed: ["Clos", "off"], rejected: ["Refusé", "off"], cancelled: ["Annulé", "off"],
 };
 export const PERMIT_EVENTS: Record<string, string> = {
-  requested: "Permis demandé", supervisor_signed: "Signé par le superviseur", hse_signed: "Signé par le responsable HSE", rejected: "Refusé", cancelled: "Annulé",
+  requested: "Permis demandé", supervisor_signed: "Signé par le superviseur", hse_signed: "Signé par le responsable HSE", rejected: "Refusé", cancelled: "Annulé", rescheduled: "Horaires changés",
   gas_ok: "Mesure de gaz conforme", gas_bad: "Mesure de gaz hors limites", started: "Travail commencé", suspended: "Travail arrêté", resumed: "Reprise autorisée",
   expired: "Heure de fin dépassée", lapsed: "Expiré sans être utilisé", handed_back: "Zone rendue", hand_back_refused: "Zone refusée, à remettre en état", closed: "Permis clos",
 };
@@ -86,6 +89,7 @@ export const permitsApi = {
   approve: (id: string, comment?: string) => post(id, "approve", { comment }),
   reject: (id: string, reason: string) => post(id, "reject", { reason }),
   cancel: (id: string, comment?: string) => post(id, "cancel", { comment }),
+  reschedule: (id: string, startAt: string, endAt: string, comment?: string) => post(id, "reschedule", { startAt, endAt, comment }),
   gasTest: (id: string, g: GasReading) => post(id, "gas-tests", g),
   start: (id: string, checks: CheckAnswer[]) => post(id, "start", { checks }),
   suspend: (id: string, reason: string) => post(id, "suspend", { reason }),

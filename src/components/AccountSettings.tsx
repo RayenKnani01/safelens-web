@@ -8,10 +8,11 @@ const MAIL = {
   off: ["p-late", "Envoi désactivé", "SMTP_USER et SMTP_PASS sont vides : pas de demande de compte, de code ni de mot de passe oublié. Les invitations donnent un code à transmettre."],
 } as const;
 
-/** Qui peut demander un compte, combien de sites par personne, et l'état des e-mails. */
+/** Qui peut demander un compte, combien de sites par personne, la limite de vent, et l'état des e-mails. */
 export function AccountSettings({ settings, onChange }: { settings: AppSettings; onChange: (s: AppSettings) => void }) {
   const toast = useToast();
   const [max, setMax] = useState(settings.maxSitesPerUser);
+  const [wind, setWind] = useState(settings.windLimit);
   const [domains, setDomains] = useState(settings.allowedEmailDomains.join(", "));
   const [to, setTo] = useState("");
   const [error, setError] = useState("");
@@ -51,6 +52,17 @@ export function AccountSettings({ settings, onChange }: { settings: AppSettings;
             <input type="number" min={1} max={50} value={max} onChange={(e) => setMax(Number(e.target.value))} />
             <button type="button" className="btn outline" disabled={busy || !Number.isInteger(max) || max < 1 || max > 50} onClick={() => save({ maxSitesPerUser: max })}>Enregistrer</button>
           </span>
+        </label>
+      </div>
+      <div className="card stack">
+        <h2>Météo</h2>
+        <label>
+          Rafales qui arrêtent le levage et le travail en hauteur, en km/h
+          <span className="inline-field">
+            <input type="number" min={20} max={72} value={wind} onChange={(e) => setWind(Number(e.target.value))} />
+            <button type="button" className="btn outline" disabled={busy || !Number.isInteger(wind) || wind < 20 || wind > 72} onClick={() => save({ windLimit: wind })}>Enregistrer</button>
+          </span>
+          <small className="rule">45 km/h : limite courante des nacelles d'extérieur (norme EN 280). Baissez-la si vos engins supportent moins. 72 km/h au plus, limite des grues à tour.</small>
         </label>
       </div>
       <div className="card stack">

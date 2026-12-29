@@ -22,6 +22,8 @@ import { PermitDetailPage } from "./pages/PermitDetailPage";
 import { PermitsPage } from "./pages/PermitsPage";
 import { PpePage } from "./pages/PpePage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { SiteWeatherPage } from "./pages/SiteWeatherPage";
+import { WeatherPage } from "./pages/WeatherPage";
 import { UsersPage } from "./pages/UsersPage";
 
 export default function App() {
@@ -42,6 +44,8 @@ export default function App() {
             <Route path="inspections" element={<InspectionsPage />} />
             <Route path="emergencies" element={<EmergenciesPage />} />
             <Route path="emergencies/:id" element={<EmergencyDetailPage />} />
+            <Route path="weather" element={<WeatherPage />} />
+            <Route path="weather/:id" element={<SiteWeatherPage />} />
             <Route path="permits" element={<PermitsPage />} />
             <Route path="permits/:id" element={<PermitDetailPage />} />
             <Route path="ppe" element={<PpePage />} />

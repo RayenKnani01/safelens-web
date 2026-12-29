@@ -34,6 +34,9 @@ export function NotificationBell() {
     if (!n.read) await notificationsApi.read(n.id).catch(() => undefined);
     load();
     if (n.kind.startsWith("emergency_")) navigate(n.targetId ? `/emergencies/${n.targetId}` : "/emergencies");
+    else if (n.kind === "weather_permit") navigate(n.targetId ? `/permits/${n.targetId}` : "/permits");
+    else if (n.kind === "weather_alert") navigate(n.targetId ? `/weather/${n.targetId}` : "/weather");
+    else if (n.kind === "weather_test") navigate("/weather");
     else if (n.incidentId) navigate(`/incidents/${n.incidentId}`);
     else if (n.actionId) navigate("/actions");
     else if (n.kind.startsWith("inspection_")) navigate("/inspections");
