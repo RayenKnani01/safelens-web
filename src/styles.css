@@ -330,7 +330,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(8,46,57,
 .sidebar::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 300px; opacity: .55;
   background: linear-gradient(var(--navy), rgba(8,46,57,.15) 75%), url("/photos/pumpjack.webp") 72% 60% / auto 118%; }
 .sidebar a { transition: background .2s, color .2s, transform .2s var(--ease); } .sidebar a:hover:not(.active) { transform: translateX(4px); }
-.topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.86); backdrop-filter: blur(12px); }
+.topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.86); backdrop-filter: blur(20px) saturate(180%); }
 
 /* Changement de page, listes et cartes qui arrivent l'une après l'autre.
    « backwards » seulement : une transformation gardée à la fin décalerait les fenêtres en position fixe. */
@@ -381,6 +381,9 @@ a.kpi:hover::after { transform: scale(1.7); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .dust { display: none; }
 }
+/* Transparence réduite ou contraste renforcé : la barre du haut devient pleine. */
+@media (prefers-reduced-transparency: reduce) { .topbar { background: #fff; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .topbar { background: #fff; backdrop-filter: none; border-bottom: 1px solid currentColor; } }
 @media print {
   .page > .page-head, .hero { background: none; color: #000; box-shadow: none; min-height: 0; padding: 0; }
   .page > .page-head::before, .page > .page-head::after, .hero::before, .hero::after, .dust, .toasts { display: none !important; }
