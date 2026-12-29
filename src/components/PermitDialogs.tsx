@@ -9,8 +9,9 @@ import type { Site } from "../lib/sites";
 import { AssigneeOptions } from "./AssigneeOptions";
 import { useSend } from "./FormDialogs";
 import { Modal } from "./Modal";
+import { CheckNotice, localInput } from "./Weather";
+import { useWeatherCheck } from "../lib/weather";
 
-const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
 /** Demande de permis ; `copy` reprend un permis terminé pour un nouveau poste. */
@@ -34,6 +35,7 @@ export function PermitFormDialog({ sites, copy, onClose, onDone }: { sites: Site
     actionsApi.assignees().then(setPeople).catch(() => undefined);
   }, []);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const check = useWeatherCheck(type, f.siteId, f.startAt, f.endAt);
   const rule = rules?.types.find((r) => r.type === type);
   const missing = [
     !type && "le type de travail", f.title.trim().length < 5 && "le travail à faire", !f.siteId && "le site", f.place.trim().length < 2 && "le lieu exact",
@@ -78,6 +80,7 @@ export function PermitFormDialog({ sites, copy, onClose, onDone }: { sites: Site
           </label>
           <label>Entreprise extérieure (facultatif)<input value={f.company} onChange={set("company")} maxLength={120} /></label>
         </div>
+        <CheckNotice check={check} onPick={(a, b) => setF({ ...f, startAt: localInput(new Date(a)), endAt: localInput(new Date(b)) })} />
         <label>Intervenants, un par ligne<textarea rows={3} value={f.workers} onChange={set("workers")} placeholder={"Ali Trabelsi\nKarim Ayari"} /></label>
         {rule?.isolation && <label>Consignations<textarea rows={2} value={f.isolations} onChange={set("isolations")} maxLength={1000} placeholder="Vanne V-31 fermée, cadenas 14 ; disjoncteur D-7 ouvert et étiqueté" /></label>}
         <label>Précautions en plus, une par ligne (facultatif)<textarea rows={2} value={f.extra} onChange={set("extra")} placeholder="Bâche anti-étincelles au-dessus du caniveau" /></label>

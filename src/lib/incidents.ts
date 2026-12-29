@@ -1,3 +1,4 @@
+import type { IncidentWeather } from "./weather";
 import { api } from "./api";
 
 export type IncidentStatus =
@@ -41,6 +42,7 @@ export interface Incident {
   allowedTransitions: { to: IncidentStatus; commentRequired: boolean }[];
   canEdit: boolean;
   aiDraft?: AiDraft;
+  weather?: IncidentWeather | null;
 }
 
 export interface AiDetection { label: string; confidence: number; box?: number[] }

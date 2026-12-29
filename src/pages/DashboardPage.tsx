@@ -7,6 +7,8 @@ import { SitesMap } from "../components/SitesMap";
 import { ROLE_LABELS } from "../lib/api";
 import { incidentsApi, SEVERITY_LABELS, type SiteSummary } from "../lib/incidents";
 import { sitesApi, type Site } from "../lib/sites";
+import { LevelPill } from "../components/Weather";
+import { weatherApi, type Overview } from "../lib/weather";
 import { statsApi, type StatsOverview } from "../lib/stats";
 import { ActionsDonut, DetectionsList, TrendChart, TypeChart } from "../components/HseCharts";
 
@@ -30,6 +32,11 @@ export function DashboardPage() {
       .catch((e) => setError(e.message));
   }, []);
 
+  const [weather, setWeather] = useState<Overview | null>(null);
+  useEffect(() => { weatherApi.overview().then(setWeather).catch(() => undefined); }, []);
+  const replay = !!weather?.replay;
+  const alerts = (weather?.fresh ? weather.sites : []).filter((s) => s.kind !== "office" && (s.days[0]?.level ?? 0) >= 2).sort((a, b) => b.days[0].level - a.days[0].level);
+
   const total = (k: keyof Pick<SiteSummary, "open" | "toValidate" | "criticalOpen">) =>
     summary ? summary.reduce((n, s) => n + s[k], 0) : null;
   const kpis: { label: string; value: number | null; tone: string; to: string }[] = [
@@ -52,6 +59,14 @@ export function DashboardPage() {
       </div>
 
       {error && <div className="alert" role="alert">{error}</div>}
+
+      {alerts.length > 0 && (
+        <Link to="/weather" className="card wx-strip">
+          <strong>Météo aujourd'hui{replay && " (essai)"}</strong>
+          {alerts.slice(0, 4).map((s) => <span key={s.siteId}><LevelPill level={s.days[0].level} /> {s.siteName}</span>)}
+          {alerts.length > 4 && <span className="muted">et {alerts.length - 4} autre{alerts.length > 5 && "s"}</span>}
+        </Link>
+      )}
 
       <div className="kpis">
         {kpis.map((k) => (
