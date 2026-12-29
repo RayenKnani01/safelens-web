@@ -32,7 +32,7 @@ export interface Check { known: boolean; until: string | null; risks: WorkRisk[]
 export interface SentAlert { id: string; siteId: string; siteName: string | null; hazard: Hazard; level: Level; from: string; to: string; title: string; body: string; people: number; test: boolean; sentAt: string }
 export interface HeatChart { from: string; to: string; unknown: number; bands: { from: number | null; to: number | null; days: number; incidents: number; per100Days: number | null }[] }
 /** Météo gardée avec un signalement. */
-export interface IncidentWeather { at: string; temp: number; humidity: number; wind: number; gust: number; dust: number | null; heat: Level; windLevel: Level; sand: Level; work: number }
+export interface IncidentWeather { at: string; temp: number; humidity: number; wind: number; gust: number; dust: number | null; heat: Level; windLevel: Level; sand: Level; work: { moderate: number } }
 
 export const HAZARDS: Hazard[] = ["heat", "wind", "sand"];
 export const HAZARD_LABELS: Record<Hazard, string> = { heat: "Chaleur", wind: "Vent", sand: "Sable" };
