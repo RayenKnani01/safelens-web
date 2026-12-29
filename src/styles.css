@@ -331,6 +331,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(8,46,57,
   background: linear-gradient(var(--navy), rgba(8,46,57,.15) 75%), url("/photos/pumpjack.webp") 72% 60% / auto 118%; }
 .sidebar a { transition: background .2s, color .2s, transform .2s var(--ease); } .sidebar a:hover:not(.active) { transform: translateX(4px); }
 .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.86); backdrop-filter: blur(20px) saturate(180%); }
+@media (max-width: 480px) { .topbar { padding: 12px 16px; } .topbar a strong, .topbar a .badge { display: none; } }
 
 /* Changement de page, listes et cartes qui arrivent l'une après l'autre.
    « backwards » seulement : une transformation gardée à la fin décalerait les fenêtres en position fixe. */
@@ -392,7 +393,7 @@ a.kpi:hover::after { transform: scale(1.7); }
 }
 
 /* Sites par utilisateur */
-.site-cell { border: 0; background: none; font: inherit; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: pointer; text-align: left; max-width: 360px; }
+.site-cell { border: 0; background: none; font: inherit; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: pointer; text-align: left; max-width: 360px; min-width: 140px; }
 .site-cell .tag { margin: 0; padding: 2px 9px; background: #E1EEF1; color: #14566A; font-weight: 600; }
 .sites-picker { display: grid; gap: 14px; width: min(520px, 92vw); }
 .site-checks { display: grid; gap: 6px; max-height: 46vh; overflow: auto; padding-right: 4px; }
@@ -517,7 +518,7 @@ a.kpi:hover::after { transform: scale(1.7); }
 @media (max-width: 860px) { .wx-legend .wx-credit { margin-left: 0; } }
 
 /* Comptes : modifier, supprimer */
-.user-actions { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; } .btn.danger-text { color: #b4232f; } .btn.danger-text:disabled { opacity: .45; }
+.user-actions { display: flex; flex-wrap: wrap; min-width: 152px; gap: 6px; justify-content: flex-end; white-space: nowrap; } .btn.danger-text { color: #b4232f; } .btn.danger-text:disabled { opacity: .45; }
 .plain-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; } .modal .alert .plain-list { margin-top: 8px; }
 .modal .row-end { flex-wrap: wrap; } .modal .row-end .btn { white-space: nowrap; }
 /* Fenêtre plus haute que l'écran : le bouton reste sous les yeux. */
