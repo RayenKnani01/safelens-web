@@ -299,6 +299,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(8,46,57,
 .page > .page-head > * { position: relative; z-index: 2; }
 .page > .page-head h1 { font-size: 30px; letter-spacing: -.4px; } .page > .page-head p { margin: 0; max-width: 560px; }
 .page > .page-head .muted { color: rgba(255,255,255,.9); }
+.page > .page-head .btn.primary { background: #fff; color: var(--navy); box-shadow: 0 8px 20px -10px rgba(8,46,57,.6); }
 [data-section="emergencies"] .page-head, [data-section="incidents"] .page-head, [data-section="assistant"] .page-head { --photo: url("/photos/flare.webp"); }
 [data-section="inspections"] .page-head, [data-section="audit"] .page-head { --photo: url("/photos/rig.webp"); }
 [data-section="handovers"] .page-head, [data-section="users"] .page-head { --photo: url("/photos/platform.webp"); }
