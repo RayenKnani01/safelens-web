@@ -50,7 +50,7 @@ export function LoginPage() {
     return (
       <AuthShell title="Vérification" onSubmit={() => confirm(code.trim())} intro={
         recovery ? "Saisissez l'un des codes de secours gardés à l'activation. Il ne servira qu'une fois."
-          : app ? "Ouvrez votre application d'authentification et recopiez le code SafeLens."
+          : app ? "Ouvrez votre application d'authentification et recopiez le code DerrickSafe."
             : <>Nouvel appareil : un code a été envoyé à <strong>{challenge.emailHint}</strong>. Il expire dans 10 minutes.</>}>
         {recovery
           ? <label>Code de secours<input className="code-input" autoFocus maxLength={12} value={code} onChange={(e) => setCode(e.target.value)} /></label>

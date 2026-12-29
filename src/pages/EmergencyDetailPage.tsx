@@ -90,7 +90,7 @@ export function EmergencyDetailPage() {
               <tbody>
                 {e.people.map((p) => (
                   <tr key={p.user.id}>
-                    <td><strong>{p.user.fullName}</strong>{e.active && p.status === "waiting" && p.reachable === false && <div className="emg-warn small">Son téléphone ne sonne pas si SafeLens est fermé : appelez-le.</div>}</td>
+                    <td><strong>{p.user.fullName}</strong>{e.active && p.status === "waiting" && p.reachable === false && <div className="emg-warn small">Son téléphone ne sonne pas si DerrickSafe est fermé : appelez-le.</div>}</td>
                     <td><span className={`emg-pill st-${p.status}`}>{PERSON_STATUS[p.status]}</span><div className="muted small">{[p.at && since(p.at), p.by && p.by.id !== p.user.id && `par ${p.by.fullName}`, p.note].filter(Boolean).join(" · ")}</div></td>
                     {e.can.lead && (
                       <td><select aria-label={`Réponse pour ${p.user.fullName}`} value="" disabled={busy} onChange={(x) => run(() => emergenciesApi.answerFor(e.id, p.user.id, x.target.value as PersonStatus))}>

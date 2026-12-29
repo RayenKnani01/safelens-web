@@ -1,4 +1,4 @@
-# SafeLens Web
+# DerrickSafe Web
 React + Vite + TypeScript back-office (supervisors, HSE managers, admins).
 
 ```bash

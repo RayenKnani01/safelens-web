@@ -126,7 +126,7 @@ export function PermitDetailPage() {
             <h2>Signatures et suivi</h2>
             <ul className="timeline">
               {[...p.events].reverse().map((e, i) => (
-                <li key={i}><strong>{PERMIT_EVENTS[e.event] ?? e.event}</strong><div className="muted small">{formatDate(e.at)} · {e.by?.fullName ?? "SafeLens, automatique"}</div>{e.comment && <blockquote>{e.comment}</blockquote>}</li>
+                <li key={i}><strong>{PERMIT_EVENTS[e.event] ?? e.event}</strong><div className="muted small">{formatDate(e.at)} · {e.by?.fullName ?? "DerrickSafe, automatique"}</div>{e.comment && <blockquote>{e.comment}</blockquote>}</li>
               ))}
             </ul>
           </section>

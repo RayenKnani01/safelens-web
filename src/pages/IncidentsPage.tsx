@@ -48,7 +48,7 @@ export function IncidentsPage() {
     setExporting(true);
     try {
       const p = new URLSearchParams(Object.entries({ status, severity, type, q, siteId, mySites }).filter(([, v]) => v));
-      await downloadFile(`/incidents/export.xlsx?${p}`, "safelens-incidents.xlsx");
+      await downloadFile(`/incidents/export.xlsx?${p}`, "derricksafe-incidents.xlsx");
     } catch (e) {
       setError((e as Error).message);
     } finally {

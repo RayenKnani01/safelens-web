@@ -9,7 +9,7 @@ export function AuthShell({ title, intro, onSubmit, children }: { title: string;
       <section className="login-hero">
         <div className="login-photo" aria-hidden="true" />
         <Embers />
-        <div className="brand light"><span className="brand-mark">S</span> SafeLens</div>
+        <div className="brand light"><img src="/logo-white.svg" alt="DerrickSafe" width={1784} height={520} /></div>
         <h1>La sécurité sur site,<br />rapportée en quelques secondes.</h1>
         <p>Back-office HSE : incidents, workflow de validation, actions correctives et indicateurs.</p>
       </section>

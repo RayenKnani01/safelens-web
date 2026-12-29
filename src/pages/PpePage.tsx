@@ -43,7 +43,7 @@ export function PpePage() {
   const order = data?.stock.filter((s) => s.toOrder > 0) ?? [];
   const late = data?.units.filter((u) => u.state === "overdue") ?? [];
   const tiles: [string, number, string, Tab][] = [
-    ["Demandes à traiter", requests.length, "#6d4aff", "issues"], ["Articles à commander", order.length, "#c2410c", "stock"], ["Équipements à contrôler", late.length, "#e11d48", "units"],
+    ["Demandes à traiter", requests.length, "#1B6A7D", "issues"], ["Articles à commander", order.length, "#c2410c", "stock"], ["Équipements à contrôler", late.length, "#e11d48", "units"],
   ];
 
   return (

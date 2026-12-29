@@ -40,7 +40,7 @@ export function DashboardPage() {
   const total = (k: keyof Pick<SiteSummary, "open" | "toValidate" | "criticalOpen">) =>
     summary ? summary.reduce((n, s) => n + s[k], 0) : null;
   const kpis: { label: string; value: number | null; tone: string; to: string }[] = [
-    { label: "Incidents ouverts", value: total("open"), tone: "violet", to: "/incidents?status=submitted,approved,actions_in_progress,verification,returned" },
+    { label: "Incidents ouverts", value: total("open"), tone: "petrol", to: "/incidents?status=submitted,approved,actions_in_progress,verification,returned" },
     { label: "À valider", value: total("toValidate"), tone: "orange", to: "/incidents?status=submitted" },
     { label: "Critiques ouverts", value: total("criticalOpen"), tone: "red", to: "/incidents?severity=critical" },
     { label: "Sites concernés", value: summary ? summary.filter((s) => s.siteId && s.open > 0).length : null, tone: "teal", to: "/incidents" },
@@ -132,7 +132,7 @@ export function DashboardPage() {
         <Kpi label="Délai moyen de validation" value={stats ? fmt(stats.kpis.avgValidationHours, "h") : undefined} sub="de l’envoi à la validation" />
         <Kpi label="Délai moyen de clôture" value={stats ? fmt(stats.kpis.avgCloseDays, "j") : undefined} sub={stats ? `${stats.kpis.closed} clôturé(s)` : ""} />
         <Kpi label="Actions en retard" value={stats?.kpis.actions.late} sub={stats?.kpis.actions.latePct != null ? `${stats.kpis.actions.latePct} % des actions` : "aucune action"} tone={stats?.kpis.actions.late ? "red" : "teal"} />
-        <Kpi label="Rapports aidés par l’IA" value={stats ? fmt(stats.kpis.aiAcceptancePct, "%") : undefined} sub="au moins un champ IA gardé" tone="violet" />
+        <Kpi label="Rapports aidés par l’IA" value={stats ? fmt(stats.kpis.aiAcceptancePct, "%") : undefined} sub="au moins un champ IA gardé" tone="petrol" />
       </div>
 
       <div className="charts-grid">

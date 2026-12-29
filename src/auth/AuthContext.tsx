@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const me = await authApi.me();
     if (!WEB_ROLES.includes(me.role)) {
       logout();
-      throw new ApiError(403, "Les inspecteurs utilisent l'application mobile SafeLens.", "mobile_only");
+      throw new ApiError(403, "Les inspecteurs utilisent l'application mobile DerrickSafe.", "mobile_only");
     }
     setUser(me);
   };

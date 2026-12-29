@@ -20,7 +20,7 @@ export interface Emergency {
 }
 export interface RollCallPerson {
   user: Ref; role: Role | null; status: PersonStatus; at: string | null; by: Ref | null; note: string; position: Position | null;
-  /** Son téléphone sonne même SafeLens fermé. */
+  /** Son téléphone sonne même DerrickSafe fermé. */
   reachable: boolean | null;
 }
 export interface EmergencyDetail extends Emergency {

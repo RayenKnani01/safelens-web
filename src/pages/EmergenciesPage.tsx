@@ -56,7 +56,7 @@ export function EmergenciesPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Urgence</h1><p className="muted">Prévenir tout un site, puis savoir qui est en sécurité et qui manque. SafeLens s'ajoute à l'alarme et au plan d'urgence, il ne les remplace pas.</p></div>
+        <div><h1>Urgence</h1><p className="muted">Prévenir tout un site, puis savoir qui est en sécurité et qui manque. DerrickSafe s'ajoute à l'alarme et au plan d'urgence, il ne les remplace pas.</p></div>
       </div>
       <div className="permit-foot">
         <div className="tabs">
