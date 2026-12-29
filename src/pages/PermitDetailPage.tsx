@@ -4,11 +4,12 @@ import { useAuth } from "../auth/AuthContext";
 import { useBlobUrl } from "../components/MediaGallery";
 import { TextDialog } from "../components/FormDialogs";
 import { ChecksDialog, CloseDialog, ConflictNotice, GasDialog } from "../components/PermitDialogs";
+import { RescheduleDialog, WeatherNotice } from "../components/Weather";
 import { useToast } from "../components/Toast";
 import { formatDate } from "../lib/incidents";
 import { PERMIT_EVENTS, PERMIT_STATUS, PERMIT_TYPES, permitsApi, spanOf, timeLeft, type Check, type PermitDetail } from "../lib/permits";
 
-type Dialog = "approve" | "reject" | "cancel" | "suspend" | "resume" | "start" | "handBack" | "close" | "gas" | null;
+type Dialog = "approve" | "reject" | "cancel" | "suspend" | "resume" | "start" | "handBack" | "close" | "gas" | "move" | null;
 
 function Photo({ url, stage }: { url: string; stage: "before" | "after" }) {
   const { url: src, failed } = useBlobUrl(url);
@@ -67,6 +68,7 @@ export function PermitDetailPage() {
         <div className="permit-actions">
           <button className="btn outline" onClick={() => permitsApi.pdf(p).catch((e) => setError(e.message))}>Fiche à afficher (PDF)</button>
           {ends && (user?.role === "supervisor" || user?.role === "hse_manager") && <button className="btn outline" onClick={() => navigate("/permits", { state: { copy: p } })}>Redemander</button>}
+          {p.can.reschedule && <button className="btn outline" onClick={() => setDialog("move")}>Changer les horaires</button>}
           {p.can.cancel && <button className="btn ghost" onClick={() => setDialog("cancel")}>Annuler le permis</button>}
           {p.can.reject && <button className="btn outline danger" onClick={() => setDialog("reject")}>Refuser</button>}
           {p.can.suspend && <button className="btn outline danger" onClick={() => setDialog("suspend")}>Arrêter le travail</button>}
@@ -82,6 +84,7 @@ export function PermitDetailPage() {
       <div className="stack">
         {p.overdue && <div className="notice bad"><strong>L'heure de fin est dépassée : le travail doit être arrêté.</strong> {p.holder?.fullName} doit mettre la zone en sécurité et la rendre.</div>}
         {p.status === "suspended" && <div className="notice bad"><strong>Travail arrêté.</strong> {p.events.filter((e) => ["suspended", "hand_back_refused"].includes(e.event)).slice(-1)[0]?.comment}</div>}
+        <WeatherNotice p={p} onMove={() => setDialog("move")} />
         <ConflictNotice p={p} />
         {p.openIncidents.length > 0 && (
           <div className="notice"><strong>Incidents graves encore ouverts sur ce site</strong>
@@ -138,6 +141,7 @@ export function PermitDetailPage() {
       {dialog === "suspend" && <TextDialog title="Arrêter le travail" action="Arrêter maintenant" danger required label="Quel est le danger ?" hint="Le responsable des travaux est prévenu tout de suite dans l'application. Prévenez aussi l'équipe de vive voix."
         onSend={(t) => permitsApi.suspend(p.id, t)} onClose={close} onDone={done("Travail arrêté")} />}
       {dialog === "resume" && <TextDialog title="Autoriser la reprise" action="Reprendre" label="Ce qui a été corrigé" onSend={(t) => permitsApi.resume(p.id, t || undefined)} onClose={close} onDone={done("Reprise autorisée")} />}
+      {dialog === "move" && <RescheduleDialog permit={p} onClose={close} onDone={done("Horaires changés")} />}
       {dialog === "gas" && <GasDialog permit={p} onClose={close} onDone={done("Mesure enregistrée")} />}
       {dialog === "close" && <CloseDialog permit={p} onClose={close} onDone={(x) => done(x.status === "closed" ? "Permis clos" : "Zone à reprendre")(x)} />}
       {dialog === "start" && <ChecksDialog title="Commencer le travail" intro="Vérifiez chaque point sur place, avec l'équipe." items={p.checks} action="Commencer le travail"

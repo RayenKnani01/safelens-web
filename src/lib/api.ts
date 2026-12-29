@@ -167,6 +167,8 @@ export interface AppSettings {
   maxSitesPerUser: number;
   signupEnabled: boolean;
   allowedEmailDomains: string[];
+  /** Rafales (km/h) qui arrêtent le levage et le travail en hauteur. */
+  windLimit: number;
   /** smtp : envoi réel ; console : codes affichés dans la fenêtre du serveur ; off : fonctions coupées. */
   mail: "smtp" | "console" | "off";
 }

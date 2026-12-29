@@ -11,6 +11,8 @@ import {
   type Incident, type IncidentStatus,
 } from "../lib/incidents";
 import { sitesApi, type Site } from "../lib/sites";
+import { HAZARD_LABELS, HAZARDS, num } from "../lib/weather";
+import { LevelPill } from "../components/Weather";
 
 /** Tunisie (avec ses champs offshore du golfe de Gabès). */
 const inTunisia = (p: { lat: number; lng: number }) => p.lat >= 30 && p.lat <= 37.6 && p.lng >= 7.4 && p.lng <= 12.5;
@@ -121,6 +123,11 @@ export function IncidentDetailPage() {
             <dt>Déclarant</dt><dd>{i.reporter?.fullName ?? "—"}</dd>
             <dt>Site</dt><dd>{i.siteId ? <Link to={`/incidents?siteId=${i.siteId}`}>{i.siteName ?? "Site"}</Link> : "—"}</dd>
             <dt>Lieu</dt><dd>{i.place || "—"}</dd>
+            {i.weather && <>
+              <dt>Météo à ce moment</dt>
+              <dd>{num(i.weather.temp)} °C, {i.weather.humidity} % d'humidité, rafales de {Math.round(i.weather.gust)} km/h
+                {HAZARDS.map((z) => ({ z, l: z === "heat" ? i.weather!.heat : z === "wind" ? i.weather!.windLevel : i.weather!.sand })).filter((x) => x.l >= 2).map((x) => <LevelPill key={x.z} level={x.l}>{HAZARD_LABELS[x.z]}</LevelPill>)}</dd>
+            </>}
             <dt>Position GPS</dt>
             <dd>
               {i.location ? (

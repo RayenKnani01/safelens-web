@@ -5,6 +5,7 @@ import { PermitFormDialog } from "../components/PermitDialogs";
 import { useToast } from "../components/Toast";
 import { PERMIT_STATUS, PERMIT_TYPES, permitsApi, spanOf, timeLeft, type Permit } from "../lib/permits";
 import { sitesApi, type Site } from "../lib/sites";
+import { HAZARD_ICONS, spanText, titleOf } from "../lib/weather";
 
 /** Ce que la personne connectée doit faire sur ce permis, s'il y a quelque chose. */
 const todo = (p: Permit) => (p.can.approve ? "À signer" : p.can.close ? "Zone à vérifier" : p.can.resume ? "Reprise à décider" : p.can.start ? "À commencer" : "");
@@ -23,6 +24,7 @@ function PermitCard({ p, now }: { p: Permit; now: number }) {
       <div className="small">{p.siteName ?? "Site"} · {p.place}</div>
       <div className={`span-bar ${part >= 1 ? "over" : end - now < 1_800_000 ? "short" : ""}`}><i style={{ width: `${part * 100}%` }} /></div>
       <div className="permit-foot small"><span className="muted">{spanOf(p)}</span><strong className={part >= 1 ? "late" : ""}>{timeLeft(p, now)}</strong></div>
+      {p.weather.length > 0 && <div className={`wx-tag l${p.weather[0].effect === "stop" ? 3 : 2}`}>{HAZARD_ICONS[p.weather[0].hazard]} {titleOf(p.weather[0])} {spanText(p.weather[0].from, p.weather[0].to)}</div>}
       <div className="permit-foot"><span className={`pill ${tone}`}>{label}</span>{todo(p) ? <span className="link small">{todo(p)} →</span> : <span className="muted small">{p.holder?.fullName}</span>}</div>
     </Link>
   );
