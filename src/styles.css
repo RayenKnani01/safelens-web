@@ -276,7 +276,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(8,46,57,
 /* ---- Refonte visuelle : photos de sites, transitions, effets (mêmes photos et couleurs que l'app mobile) ----
    Le voile est le plus sombre du côté du texte : le blanc garde un contraste d'au moins 4,5:1. */
 :root {
-  --veil: linear-gradient(95deg, rgba(8,46,57,.92) 0%, rgba(8,46,57,.8) 46%, rgba(27,106,125,.38) 74%, rgba(255,107,26,.34) 100%);
+  --veil: linear-gradient(95deg, rgba(11,60,73,.94) 0%, rgba(20,36,43,.8) 46%, rgba(58,30,20,.42) 74%, rgba(255,107,26,.34) 100%);
   --ease: cubic-bezier(.2,.7,.2,1);
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -314,7 +314,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(8,46,57,
 
 /* Connexion */
 .login-hero { position: relative; overflow: hidden; isolation: isolate; background: var(--navy); }
-.login-photo { position: absolute; inset: 0; --photo: url("/photos/platform.webp"); --veil: linear-gradient(180deg, rgba(8,46,57,.94) 0%, rgba(11,60,73,.62) 18%, rgba(27,106,125,.16) 42%, rgba(8,46,57,.92) 100%); }
+.login-photo { position: absolute; inset: 0; --photo: url("/photos/platform.webp"); --veil: linear-gradient(180deg, rgba(8,46,57,.94) 0%, rgba(20,36,43,.6) 18%, rgba(24,26,30,.12) 42%, rgba(8,46,57,.92) 100%); }
 .login-hero > :not(.login-photo):not(.dust) { position: relative; z-index: 2; animation: rise .8s var(--ease) backwards; }
 .login-hero { justify-content: flex-end; gap: 14px; } .login-hero .brand { margin-bottom: auto; text-shadow: 0 1px 12px rgba(8,46,57,.5); }
 .login-hero h1 { font-size: clamp(34px, 3.6vw, 52px); letter-spacing: -1px; margin: 0; animation-delay: .12s !important; }
