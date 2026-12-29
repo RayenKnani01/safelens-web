@@ -15,7 +15,7 @@ const LABELS: Record<string, string> = {
   "auth.password": "Mot de passe changé", "auth.email": "Adresse changée", "auth.totp_enabled": "Application d'authentification activée",
   "auth.totp_disabled": "Application d'authentification retirée", "auth.logout_others": "Autres appareils déconnectés", "auth.logout_device": "Appareil déconnecté",
   "user.invite": "Invitation envoyée", "user.approve": "Compte validé", "user.reject": "Demande refusée", "user.unlock": "Compte débloqué",
-  "user.logout": "Personne déconnectée", "user.reset_totp": "Application d'authentification retirée", "user.update": "Compte modifié", "user.delete": "Demande ou invitation supprimée",
+  "user.logout": "Personne déconnectée", "user.reset_totp": "Application d'authentification retirée", "user.update": "Compte modifié", "user.delete": "Compte supprimé",
   "permit.create": "Permis demandé", "permit.approve": "Permis signé", "permit.reject": "Permis refusé", "permit.cancel": "Permis annulé",
   "permit.gas_test": "Mesure de gaz", "permit.start": "Travail commencé", "permit.suspend": "Travail arrêté", "permit.resume": "Reprise autorisée",
   "permit.hand_back": "Zone rendue", "permit.close": "Zone vérifiée", "permit.photo": "Photo du chantier",

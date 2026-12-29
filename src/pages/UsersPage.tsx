@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
-import { ALL_SITES, ApproveDialog, InviteCodeDialog, InviteDialog, ManageDialog, RejectDialog, ROLES } from "../components/AccountDialogs";
+import { ALL_SITES, ApproveDialog, DeleteDialog, EditDialog, InviteCodeDialog, InviteDialog, ManageDialog, RejectDialog, ROLES } from "../components/AccountDialogs";
 import { AccountSettings } from "../components/AccountSettings";
 import { ConfirmButton } from "../components/Modal";
 import { SitesPicker } from "../components/SitesPicker";
@@ -9,7 +9,7 @@ import { ROLE_LABELS, settingsApi, usersApi, type AccountStatus, type AdminUser,
 import { sitesApi, type Site } from "../lib/sites";
 
 type Tab = AccountStatus | "settings";
-type Open = { kind: "approve" | "reject" | "manage" | "sites"; user: AdminUser } | { kind: "invite" } | { kind: "code"; result: InviteResult } | null;
+type Open = { kind: "approve" | "reject" | "manage" | "sites" | "edit" | "delete"; user: AdminUser } | { kind: "invite" } | { kind: "code"; result: InviteResult } | null;
 
 const day = (s: string | null) => (s ? new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
@@ -123,7 +123,13 @@ export function UsersPage() {
                         <td>
                           {u.lockedUntil ? <span className="pill p-late">Bloqué</span> : u.isActive ? <span className="pill p-verified">Actif</span> : <span className="pill off">Désactivé</span>}
                         </td>
-                        <td><button className="btn outline small" onClick={() => setOpen({ kind: "manage", user: u })}>Gérer</button></td>
+                        <td>
+                          <div className="user-actions">
+                            <button className="btn outline small" onClick={() => setOpen({ kind: "edit", user: u })}>Modifier</button>
+                            <button className="btn outline small" title="Connexion, appareils, activation" onClick={() => setOpen({ kind: "manage", user: u })}>Accès</button>
+                            {u.id !== me?.id && <button className="btn ghost small danger-text" onClick={() => setOpen({ kind: "delete", user: u })}>Supprimer</button>}
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -165,6 +171,9 @@ export function UsersPage() {
       {open?.kind === "invite" && <InviteDialog sites={sites} max={max} onClose={() => setOpen(null)} onDone={invited} />}
       {open?.kind === "code" && <InviteCodeDialog result={open.result} onClose={() => setOpen(null)} />}
       {open?.kind === "manage" && <ManageDialog user={open.user} self={open.user.id === me?.id} onClose={() => setOpen(null)} onChange={put} onNotice={(t) => toast(t, open.user.fullName)} />}
+      {open?.kind === "edit" && <EditDialog user={open.user} self={open.user.id === me?.id} sites={sites} max={max} onClose={() => setOpen(null)} onDone={(u) => { put(u); toast("Compte modifié", u.fullName); }} />}
+      {open?.kind === "delete" && <DeleteDialog user={open.user} onClose={() => setOpen(null)} onChange={(u) => { put(u); toast("Compte désactivé", u.fullName); }}
+        onDone={() => { setUsers((l) => l!.filter((x) => x.id !== open.user.id)); toast("Compte supprimé", open.user.fullName); }} />}
       {open?.kind === "sites" && (
         <SitesPicker name={open.user.fullName} sites={sites} value={activeSites(open.user).map((s) => s.id)} max={max} onClose={() => setOpen(null)}
           onSave={async (siteIds) => { if (await update(open.user, { siteIds })) toast("Sites enregistrés", open.user.fullName); setOpen(null); }} />

@@ -150,9 +150,20 @@ export const authApi = {
 /** `code` n'est rendu que si l'e-mail ne peut pas partir : l'administrateur le transmet lui-même. */
 export interface InviteResult { user: AdminUser; sent: boolean; code: string | null }
 
+/** Ce que laisse une personne dont on supprime le compte. */
+export interface Departure {
+  reports: number;
+  actions: number;
+  inspections: number;
+  schedules: number;
+  permits: { id: string; reference: string; title: string }[];
+  ppe: number;
+  successors: { id: string; fullName: string; role: Role; sameSites: boolean }[];
+}
+
 export const usersApi = {
   list: () => api<AdminUser[]>("/users"),
-  update: (id: string, body: Partial<Pick<User, "role" | "isActive" | "siteIds">>) => send<AdminUser>(`/users/${id}`, "PATCH", body),
+  update: (id: string, body: Partial<Pick<User, "fullName" | "email" | "language" | "role" | "isActive" | "siteIds">>) => send<AdminUser>(`/users/${id}`, "PATCH", body),
   invite: (body: { fullName: string; email: string; role: Role; siteIds: string[]; language: string }) => send<InviteResult>("/users/invite", "POST", body),
   reinvite: (id: string) => send<InviteResult>(`/users/${id}/invite`, "POST"),
   approve: (id: string, body: { role: Role; siteIds: string[] }) => send<AdminUser>(`/users/${id}/approve`, "POST", body),
@@ -160,7 +171,9 @@ export const usersApi = {
   unlock: (id: string) => send<AdminUser>(`/users/${id}/unlock`, "POST"),
   logout: (id: string) => send<void>(`/users/${id}/logout`, "POST"),
   resetTotp: (id: string) => send<void>(`/users/${id}/reset-totp`, "POST"),
-  remove: (id: string) => send<void>(`/users/${id}`, "DELETE"),
+  /** Ce que la suppression entraîne, à montrer avant de confirmer. */
+  departure: (id: string) => api<Departure>(`/users/${id}/departure`),
+  remove: (id: string, successorId?: string) => send<void>(`/users/${id}`, "DELETE", successorId ? { successorId } : undefined),
 };
 
 export interface AppSettings {

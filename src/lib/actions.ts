@@ -27,7 +27,7 @@ export interface Assignee { id: string; fullName: string; role: string; siteIds?
 
 export const ACTION_STATUS_LABELS: Record<ActionStatus, string> = { open: "À faire", done: "À vérifier", verified: "Vérifiée" };
 export const ACTION_EVENT_LABELS: Record<string, string> = {
-  created: "assignée", done: "réalisée", verified: "validée", rejected: "à reprendre",
+  created: "assignée", reassigned: "réaffectée", done: "réalisée", verified: "validée", rejected: "à reprendre",
 };
 
 export const actionsApi = {
