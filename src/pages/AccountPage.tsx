@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { LANGUAGES } from "../components/AccountDialogs";
+import { Avatar } from "../components/Avatar";
 import { CodeField, ResendCode } from "../components/CodeField";
 import { ConfirmButton, CopyBox } from "../components/Modal";
 import { PasswordField, passwordOk } from "../components/PasswordField";
+import { PhotoDialog } from "../components/PhotoDialog";
 import { useToast } from "../components/Toast";
 import { authApi, ROLE_LABELS, type Challenge, type SessionInfo } from "../lib/api";
 
@@ -28,6 +30,32 @@ function useRun() {
   return { error, setError, busy, run };
 }
 
+function Photo() {
+  const { user, setUser } = useAuth();
+  const toast = useToast();
+  const { error, busy, run } = useRun();
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  return (
+    <>
+      <div className="profile-photo">
+        <Avatar name={user!.fullName} photo={user!.photo} size={88} />
+        <div className="stack">
+          <p className="muted small">Visible par les personnes connectées à DerrickSafe.</p>
+          <div className="profile-photo-actions">
+            <button type="button" className="btn outline" disabled={busy} onClick={() => input.current?.click()}>{user!.photo ? "Changer la photo" : "Ajouter une photo"}</button>
+            {user!.photo && <ConfirmButton label="Supprimer" className="btn ghost" disabled={busy} onConfirm={() => run(async () => { setUser(await authApi.removePhoto()); toast("Photo supprimée"); })} />}
+          </div>
+        </div>
+        {/* Vidé après chaque choix : reprendre le même fichier doit rouvrir la fenêtre. */}
+        <input ref={input} type="file" accept="image/*" hidden aria-label="Photo de profil" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+      </div>
+      {error && <div className="alert" role="alert">{error}</div>}
+      {file && <PhotoDialog file={file} onClose={() => setFile(null)} onSave={async (photo) => { setUser(await authApi.setPhoto(photo)); setFile(null); toast("Photo enregistrée"); }} />}
+    </>
+  );
+}
+
 function Profile() {
   const { user, setUser } = useAuth();
   const toast = useToast();
@@ -38,6 +66,7 @@ function Profile() {
   return (
     <Section title="Profil" side={<span className="pill p-done">{ROLE_LABELS[user!.role]}</span>} error={error}
       onSubmit={() => run(async () => { setUser(await authApi.updateMe({ fullName: fullName.trim(), language })); toast("Profil enregistré"); })}>
+      <Photo />
       <label>Nom complet<input autoComplete="name" value={fullName} onChange={(e) => setName(e.target.value)} /></label>
       <label>
         Langue des e-mails
