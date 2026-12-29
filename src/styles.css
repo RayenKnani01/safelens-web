@@ -511,3 +511,10 @@ a.kpi:hover::after { transform: scale(1.7); }
 .wx-strip { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 14px 20px; color: inherit; text-decoration: none; font-size: 14px; } .wx-strip:hover strong { color: var(--orange-2); }
 .wx-tip { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 24px rgba(14,22,54,.1); font-size: 13px; line-height: 1.5; }
 @media (max-width: 860px) { .wx-legend .wx-credit { margin-left: 0; } }
+
+/* Comptes : modifier, supprimer */
+.user-actions { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; } .btn.danger-text { color: #b4232f; } .btn.danger-text:disabled { opacity: .45; }
+.plain-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; } .modal .alert .plain-list { margin-top: 8px; }
+.modal .row-end { flex-wrap: wrap; } .modal .row-end .btn { white-space: nowrap; }
+/* Fenêtre plus haute que l'écran : le bouton reste sous les yeux. */
+.modal .row-end.keep-visible { position: sticky; bottom: -22px; padding: 12px 0; margin-bottom: -12px; background: var(--card, #fff); z-index: 1; }

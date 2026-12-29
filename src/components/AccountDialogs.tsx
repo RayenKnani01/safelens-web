@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
-import { ROLE_LABELS, usersApi, type AdminUser, type InviteResult, type Role } from "../lib/api";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { ROLE_LABELS, usersApi, type AdminUser, type Departure, type InviteResult, type Role } from "../lib/api";
 import type { Site } from "../lib/sites";
 import { ConfirmButton, CopyBox, Modal } from "./Modal";
 import { SiteChecks } from "./SitesPicker";
@@ -14,12 +15,13 @@ type Common = { sites: Site[]; max: number; onClose: () => void };
 function useSend(onClose: () => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const clear = () => setError("");
   const send = async (fn: () => Promise<void>, close = true) => {
     setBusy(true);
     setError("");
     try { await fn(); if (close) onClose(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
-  return { busy, error, send };
+  return { busy, error, send, clear };
 }
 
 /** Rôle puis sites, pour une invitation ou une demande à valider. */
@@ -116,6 +118,102 @@ export function InviteCodeDialog({ result, onClose }: { result: InviteResult; on
       <CopyBox value={result.code!} label="Code d'invitation" />
       <p className="muted small">Sur l'écran de connexion (web ou mobile) : « J'ai reçu une invitation ». Le code marche une fois, pendant 7 jours, et ne sera plus affiché.</p>
       <div className="row-end"><button className="btn primary" onClick={onClose}>C'est noté</button></div>
+    </Modal>
+  );
+}
+
+/** Nom, adresse, langue, rôle et sites d'un compte. */
+export function EditDialog({ user, self, sites, max, onClose, onDone }: Common & { user: AdminUser; self: boolean; onDone: (u: AdminUser) => void }) {
+  const [form, setForm] = useState({ fullName: user.fullName, email: user.email, language: user.language });
+  const [role, setRole] = useState<Role>(user.role);
+  // Un ancien compte peut pointer vers un site désactivé : le serveur le refuserait.
+  const [ids, setIds] = useState<string[]>(user.siteIds.filter((id) => sites.some((s) => s.id === id)));
+  const { busy, error, send, clear } = useSend(onClose);
+  const email = form.email.trim().toLowerCase();
+  const moved = email !== user.email;
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void send(async () => onDone(await usersApi.update(user.id, {
+      fullName: form.fullName.trim(), language: form.language,
+      ...(moved ? { email } : {}), ...(role !== user.role ? { role } : {}), ...(ALL_SITES.includes(role) ? {} : { siteIds: ids }),
+    })));
+  };
+  return (
+    <Modal title={`Modifier ${user.fullName}`} onClose={onClose}>
+      <form className="stack" onSubmit={submit} noValidate>
+        <label>Nom complet<input autoFocus maxLength={120} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></label>
+        <div className="two-fields">
+          <label>Email<input type="email" maxLength={254} value={form.email} disabled={self} onChange={(e) => { clear(); setForm({ ...form, email: e.target.value }); }} /></label>
+          <label>
+            Langue
+            <select value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })}>{LANGUAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          </label>
+        </div>
+        {self && <p className="small muted">Votre propre adresse se change dans <Link to="/account" className="link">Mon compte</Link>, avec un code de vérification. Votre rôle ne se change pas ici.</p>}
+        {moved && <p className="notice">{user.fullName} se connectera avec <strong>{email || "…"}</strong>. Son mot de passe ne change pas.</p>}
+        {!self && <RoleAndSites {...{ role, setRole, ids, setIds, sites, max }} />}
+        {role === "admin" && user.role !== "admin" && <p className="alert">Un administrateur peut tout modifier, y compris votre compte.</p>}
+        {error && <div className="alert" role="alert">{error}</div>}
+        <div className="row-end keep-visible">
+          <button type="button" className="btn ghost" onClick={onClose}>Annuler</button>
+          <button className="btn primary" disabled={busy || form.fullName.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(email)}>{busy ? "Enregistrement…" : "Enregistrer"}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+const many = (n: number, one: string, more: string) => `${n} ${n > 1 ? more : one}`;
+
+/** Suppression définitive : ce qui disparaît, ce qui reste, et qui reprend le travail en cours. */
+export function DeleteDialog({ user, onClose, onDone, onChange }: { user: AdminUser; onClose: () => void; onDone: () => void; onChange: (u: AdminUser) => void }) {
+  const [d, setD] = useState<Departure | null>(null);
+  const [failed, setFailed] = useState("");
+  const [next, setNext] = useState("");
+  const { busy, error, send } = useSend(onClose);
+  useEffect(() => { usersApi.departure(user.id).then(setD).catch((e) => setFailed(e.message)); }, [user.id]);
+
+  const work = d ? [d.actions && many(d.actions, "action à faire", "actions à faire"), d.inspections && many(d.inspections, "inspection prévue", "inspections prévues"),
+    d.schedules && many(d.schedules, "inspection récurrente", "inspections récurrentes")].filter(Boolean).join(", ") : "";
+  const blocked = !!d?.permits.length;
+  const near = d?.successors.filter((s) => s.sameSites) ?? [], far = d?.successors.filter((s) => !s.sameSites) ?? [];
+  const options = (l: Departure["successors"]) => l.map((s) => <option key={s.id} value={s.id}>{s.fullName} ({ROLE_LABELS[s.role].toLowerCase()})</option>);
+
+  return (
+    <Modal title={`Supprimer ${user.fullName}`} onClose={onClose}>
+      {failed && <div className="alert" role="alert">{failed}</div>}
+      {!d ? !failed && <p className="muted">Chargement…</p> : blocked ? (
+        <div className="alert" role="alert">
+          <strong>Suppression impossible pour l'instant.</strong> {user.fullName} est responsable de {many(d.permits.length, "permis en cours", "permis en cours")}. Terminez-le{d.permits.length > 1 && "s"} ou annulez-le{d.permits.length > 1 && "s"} d'abord :
+          <ul className="plain-list">{d.permits.map((p) => <li key={p.id}><Link to={`/permits/${p.id}`} className="link">{p.reference}</Link> · {p.title}</li>)}</ul>
+        </div>
+      ) : (
+        <>
+          <ul className="plain-list">
+            <li>{user.email} ne pourra plus se connecter. L'adresse pourra servir à un nouveau compte.</li>
+            <li>{d.reports > 0 ? `Son nom reste sur ${many(d.reports, "rapport", "rapports")} et sur ce qu'il a signé.` : "Son nom reste sur ce qu'il a signé."}</li>
+            <li>Un rapport pas encore envoyé depuis son téléphone sera perdu.</li>
+            {d.ppe > 0 && <li>{many(d.ppe, "EPI est encore à son nom", "EPI sont encore à son nom")} : pensez à {d.ppe > 1 ? "les" : "le"} récupérer.</li>}
+          </ul>
+          {work && (d.successors.length ? (
+            <label>
+              Qui reprend son travail ? ({work})
+              <select value={next} onChange={(e) => setNext(e.target.value)}>
+                <option value="">Choisir une personne</option>
+                {near.length > 0 && <optgroup label="Sur les mêmes sites">{options(near)}</optgroup>}
+                {far.length > 0 && <optgroup label="Sur d'autres sites">{options(far)}</optgroup>}
+              </select>
+            </label>
+          ) : <div className="alert" role="alert">Il reste {work}, et personne d'autre ne peut le reprendre. Créez d'abord un autre compte.</div>)}
+        </>
+      )}
+      {error && <div className="alert" role="alert">{error}</div>}
+      <div className="row-end">
+        <button className="btn ghost" onClick={onClose}>Annuler</button>
+        {user.isActive && <button className="btn outline" disabled={busy} title="Le compte reste, mais personne ne peut s'y connecter" onClick={() => send(async () => onChange(await usersApi.update(user.id, { isActive: false })))}>Désactiver plutôt</button>}
+        {d && !blocked && <ConfirmButton label="Supprimer" confirm="Confirmer la suppression ?" className="btn outline danger-text" disabled={busy || (!!work && !next)}
+          onConfirm={() => send(async () => { await usersApi.remove(user.id, next || undefined); onDone(); })} />}
+      </div>
     </Modal>
   );
 }
