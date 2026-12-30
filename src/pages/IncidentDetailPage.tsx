@@ -10,7 +10,7 @@ import {
   ACTION_LABELS, formatDate, incidentsApi, STATUS_LABELS, TYPE_LABELS,
   type Incident, type IncidentStatus,
 } from "../lib/incidents";
-import { sitesApi, type Site } from "../lib/sites";
+import { whereOf, sitesApi, type Site } from "../lib/sites";
 import { HAZARD_LABELS, HAZARDS, num } from "../lib/weather";
 import { LevelPill } from "../components/Weather";
 
@@ -32,7 +32,7 @@ export function IncidentDetailPage() {
   const [busy, setBusy] = useState(false);
   const [sites, setSites] = useState<Site[]>([]);
 
-  useEffect(() => { sitesApi.list().then(setSites).catch(() => undefined); }, []);
+  useEffect(() => { sitesApi.all().then(setSites).catch(() => undefined); }, []);
 
   useEffect(() => {
     setIncident(null);
@@ -59,6 +59,20 @@ export function IncidentDetailPage() {
     }
   };
 
+  const setZone = async (zoneId: string) => {
+    setBusy(true);
+    setError("");
+    try {
+      const done = await incidentsApi.setZone(id, zoneId);
+      setIncident(done);
+      toast(done.zoneName ? "Zone enregistrée" : "Zone enlevée", done.zoneName ?? done.reference);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Action impossible");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (error && !incident) {
     return (
       <div className="page">
@@ -70,6 +84,9 @@ export function IncidentDetailPage() {
   if (!incident) return <div className="page muted">Chargement…</div>;
 
   const i = incident;
+  const zones = [...(sites.find((s) => s.id === i.siteId)?.zones ?? [])];
+  // Une zone retirée depuis reste affichée tant que l'incident la porte.
+  if (i.zoneId && !zones.some((z) => z.id === i.zoneId)) zones.push({ id: i.zoneId, name: `${i.zoneName ?? "Zone"} (retirée)`, kind: "other" });
   return (
     <div className="page">
       <Link to="/incidents" className="back">← Incidents</Link>
@@ -121,8 +138,15 @@ export function IncidentDetailPage() {
           <dl className="facts">
             <dt>Date de l'incident</dt><dd>{formatDate(i.occurredAt)}</dd>
             <dt>Déclarant</dt><dd>{i.reporter?.fullName ?? "—"}</dd>
-            <dt>Site</dt><dd>{i.siteId ? <Link to={`/incidents?siteId=${i.siteId}`}>{i.siteName ?? "Site"}</Link> : "—"}</dd>
-            <dt>Lieu</dt><dd>{i.place || "—"}</dd>
+            <dt>Site</dt><dd>{i.siteId ? <Link to={`/sites/${i.siteId}`}>{i.siteName ?? "Site"}</Link> : "—"}</dd>
+            {i.canSetZone && zones.length > 0 && <>
+              <dt><label htmlFor="zone">Zone</label></dt>
+              <dd><select id="zone" className="inline-select" value={i.zoneId ?? ""} disabled={busy} onChange={(e) => setZone(e.target.value)}>
+                <option value="">À préciser</option>
+                {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
+              </select></dd>
+            </>}
+            <dt>Lieu</dt><dd>{(i.canSetZone && zones.length > 0 ? i.place : whereOf(i)) || "—"}</dd>
             {i.weather && <>
               <dt>Météo à ce moment</dt>
               <dd>{num(i.weather.temp)} °C, {i.weather.humidity} % d'humidité, rafales de {Math.round(i.weather.gust)} km/h

@@ -41,7 +41,7 @@ export function SitesMap({ sites, summary }: { sites: Site[]; summary: SiteSumma
         });
         return (
           <Marker key={s.id} position={[s.lat!, s.lng!]} icon={icon}
-            eventHandlers={{ click: () => navigate(`/incidents?siteId=${s.id}`) }}>
+            eventHandlers={{ click: () => navigate(`/sites/${s.id}`) }}>
             <Tooltip direction="top" offset={[0, -size / 2]}>
               <strong>{s.name}</strong><br />
               {SITE_KIND_LABELS[s.kind]}{s.operator ? ` · ${s.operator}` : ""}<br />

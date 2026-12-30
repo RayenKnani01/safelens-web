@@ -33,6 +33,8 @@ export interface Incident {
   place: string;
   siteId: string | null;
   siteName?: string | null;
+  zoneId?: string | null;
+  zoneName?: string | null;
   reporter: UserRef | null;
   occurredAt: string;
   createdAt: string;
@@ -41,6 +43,7 @@ export interface Incident {
   media: MediaItem[];
   allowedTransitions: { to: IncidentStatus; commentRequired: boolean }[];
   canEdit: boolean;
+  canSetZone?: boolean;
   aiDraft?: AiDraft;
   weather?: IncidentWeather | null;
 }
@@ -125,7 +128,7 @@ export const formatDate = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export interface IncidentFilters {
-  status?: string; severity?: string; type?: string; q?: string; siteId?: string; mySites?: string; page?: number; limit?: number;
+  status?: string; severity?: string; type?: string; q?: string; siteId?: string; zoneId?: string; mySites?: string; page?: number; limit?: number;
 }
 
 export const incidentsApi = {
@@ -138,6 +141,7 @@ export const incidentsApi = {
   bySite: () => api<SiteSummary[]>(`/incidents/stats/by-site`),
   retranscribe: (id: string, mediaId: string) =>
     api<MediaItem>(`/incidents/${id}/media/${mediaId}/transcribe`, { method: "POST" }),
+  setZone: (id: string, zoneId: string) => api<Incident>(`/incidents/${id}/zone`, { method: "PATCH", body: JSON.stringify({ zoneId: zoneId || null }) }),
   transition: (id: string, to: IncidentStatus, comment?: string) =>
     api<Incident>(`/incidents/${id}/transitions`, { method: "POST", body: JSON.stringify({ to, comment }) }),
 };

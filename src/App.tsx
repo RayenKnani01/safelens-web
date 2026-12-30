@@ -22,6 +22,8 @@ import { PermitDetailPage } from "./pages/PermitDetailPage";
 import { PermitsPage } from "./pages/PermitsPage";
 import { PpePage } from "./pages/PpePage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { SitePage } from "./pages/SitePage";
+import { SitesPage } from "./pages/SitesPage";
 import { SiteWeatherPage } from "./pages/SiteWeatherPage";
 import { WeatherPage } from "./pages/WeatherPage";
 import { UsersPage } from "./pages/UsersPage";
@@ -38,6 +40,8 @@ export default function App() {
           <Route path="/invitation" element={<InvitationPage />} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route index element={<DashboardPage />} />
+            <Route path="sites" element={<SitesPage />} />
+            <Route path="sites/:id" element={<SitePage />} />
             <Route path="incidents" element={<IncidentsPage />} />
             <Route path="incidents/:id" element={<IncidentDetailPage />} />
             <Route path="actions" element={<ActionsPage />} />

@@ -4,8 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
 import { Link, useParams } from "react-router-dom";
 import { CloseEmergencyDialog } from "../components/EmergencyDialogs";
+import { PlanView } from "../components/SitePlan";
 import { useToast } from "../components/Toast";
 import { answeredOf, DANGERS, emergenciesApi, OUTCOMES, PERSON_STATUS, refreshEmergencies, since, spent, STATUS_ORDER, titleOf, type EmergencyDetail, type PersonStatus } from "../lib/emergencies";
+import { sitesApi, type SiteDetail } from "../lib/sites";
 
 const EVENTS: Record<string, string> = {
   sos: "a envoyé un SOS", evacuation: "a fait évacuer le site", drill: "a lancé un exercice", safe: "est en sécurité", help: "a besoin d'aide", away: "n'est pas sur le site",
@@ -28,6 +30,9 @@ export function EmergencyDetailPage() {
   const [closing, setClosing] = useState(false);
   const [changing, setChanging] = useState(false);
   const active = e?.active ?? true;
+  const siteId = e?.siteId;
+  const [site, setSite] = useState<SiteDetail | null>(null);
+  useEffect(() => { if (siteId) sitesApi.get(siteId).then(setSite).catch(() => undefined); }, [siteId]);
 
   const load = useCallback(() => emergenciesApi.get(id).then((d) => { setE(d); setStale(false); }).catch((x) => { setStale(true); setError((old) => old || x.message); }), [id]);
   useEffect(() => { load(); if (!active) return; const t = setInterval(load, 5000); return () => clearInterval(t); }, [load, active]);
@@ -116,6 +121,7 @@ export function EmergencyDetailPage() {
           {(e.assemblyPoint || e.emergencyPhone) && (
             <section className="card"><dl className="facts">{e.assemblyPoint && <><dt>Rassemblement</dt><dd><strong>{e.assemblyPoint}</strong></dd></>}{e.emergencyPhone && <><dt>Poste d'urgence</dt><dd><a href={`tel:${e.emergencyPhone.replace(/[^\d+]/g, "")}`}><strong>{e.emergencyPhone}</strong></a></dd></>}</dl></section>
           )}
+          {site?.plan && <section className="card stack tight"><h2>Plan du site</h2><PlanView site={site} highlight={e.active ? "assembly" : undefined} /></section>}
           {!e.active && e.comment && <section className="card"><h2>Bilan</h2><p className="prewrap">{e.comment}</p><p className="muted small">{e.closedBy?.fullName}</p></section>}
           <section className="card">
             <h2>Déroulement</h2>
