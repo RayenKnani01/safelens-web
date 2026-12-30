@@ -31,6 +31,7 @@ export function Layout() {
         <div className="brand"><img src="/logo-white.svg" alt="DerrickSafe" width={1784} height={520} /></div>
         <nav>
           <NavLink to="/" end>Tableau de bord</NavLink>
+          <NavLink to="/sites">Sites</NavLink>
           <NavLink to="/emergencies">Urgence</NavLink>
           <NavLink to="/weather">Météo</NavLink>
           <NavLink to="/incidents">Incidents</NavLink>

@@ -21,6 +21,7 @@ const LABELS: Record<string, string> = {
   "permit.hand_back": "Zone rendue", "permit.close": "Zone vérifiée", "permit.photo": "Photo du chantier",
   "ppe.receive": "Livraison d'EPI", "ppe.count": "Inventaire d'EPI", "ppe.stock": "Seuil d'alerte modifié", "ppe.request": "EPI demandé", "ppe.refuse": "Demande d'EPI refusée",
   "ppe.cancel": "Demande d'EPI annulée", "ppe.issue": "EPI remis", "ppe.confirm": "Réception confirmée", "ppe.return": "Retour d'EPI", "ppe.unit": "Équipement ajouté", "ppe.check": "Équipement contrôlé",
+  "incident.zone": "Zone d'un incident précisée", "site.create": "Site ajouté", "site.update": "Site modifié", "site.close": "Site fermé", "site.reopen": "Site rouvert", "site.zone": "Zones du site modifiées", "site.plan": "Plan du site modifié", "site.layout": "Repères du plan modifiés",
   "setting.update": "Réglages modifiés", "setting.test_mail": "E-mail d'essai",
 };
 const label = (action: string) => {

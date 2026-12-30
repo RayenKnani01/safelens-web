@@ -88,7 +88,7 @@ export function DashboardPage() {
             </div>
           </div>
           <SitesMap sites={sites} summary={summary ?? []} />
-          <p className="small muted">Taille du repère : incidents ouverts. Couleur : gravité la plus haute. Cliquez sur un site pour voir ses incidents.</p>
+          <p className="small muted">Taille du repère : incidents ouverts. Couleur : gravité la plus haute. Cliquez sur un site pour ouvrir sa page.</p>
         </section>
 
         <section className="card">
@@ -99,7 +99,7 @@ export function DashboardPage() {
             <ul className="rank">
               {top.map((s) => (
                 <li key={s.siteId}>
-                  <Link to={`/incidents?siteId=${s.siteId}`}>{s.siteName ?? "Site"}</Link>
+                  <Link to={`/sites/${s.siteId}`}>{s.siteName ?? "Site"}</Link>
                   <div className="bar"><span className={s.maxOpenSeverity ? `v-${s.maxOpenSeverity}` : ""} style={{ width: `${(s.open / maxOpen) * 100}%` }} /></div>
                   <span className="small muted">{s.open} ouvert(s){s.criticalOpen ? ` · ${s.criticalOpen} critique(s)` : ""}</span>
                 </li>

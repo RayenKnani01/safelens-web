@@ -4,7 +4,7 @@ import { useAuth } from "../auth/AuthContext";
 import { PermitFormDialog } from "../components/PermitDialogs";
 import { useToast } from "../components/Toast";
 import { PERMIT_STATUS, PERMIT_TYPES, permitsApi, spanOf, timeLeft, type Permit } from "../lib/permits";
-import { sitesApi, type Site } from "../lib/sites";
+import { sitesApi, whereOf, type Site } from "../lib/sites";
 import { HAZARD_ICONS, spanText, titleOf } from "../lib/weather";
 
 /** Ce que la personne connectée doit faire sur ce permis, s'il y a quelque chose. */
@@ -21,7 +21,7 @@ function PermitCard({ p, now }: { p: Permit; now: number }) {
         <span className="permit-icon" aria-hidden="true">{PERMIT_TYPES[p.type].icon}</span>
         <div><strong>{p.title}</strong><span className="muted small">{p.reference} · {PERMIT_TYPES[p.type].label}</span></div>
       </div>
-      <div className="small">{p.siteName ?? "Site"} · {p.place}</div>
+      <div className="small">{p.siteName ?? "Site"} · {whereOf(p)}</div>
       <div className={`span-bar ${part >= 1 ? "over" : end - now < 1_800_000 ? "short" : ""}`}><i style={{ width: `${part * 100}%` }} /></div>
       <div className="permit-foot small"><span className="muted">{spanOf(p)}</span><strong className={part >= 1 ? "late" : ""}>{timeLeft(p, now)}</strong></div>
       {p.weather.length > 0 && <div className={`wx-tag l${p.weather[0].effect === "stop" ? 3 : 2}`}>{HAZARD_ICONS[p.weather[0].hazard]} {titleOf(p.weather[0])} {spanText(p.weather[0].from, p.weather[0].to)}</div>}
@@ -88,7 +88,7 @@ export function PermitsPage() {
                 {shown.map((p) => (
                   <tr key={p.id} className="clickable" onClick={() => navigate(`/permits/${p.id}`)}>
                     <td><Link to={`/permits/${p.id}`} onClick={(e) => e.stopPropagation()}><strong>{p.title}</strong></Link><div className="muted small">{p.reference}</div></td>
-                    <td>{PERMIT_TYPES[p.type].label}</td><td>{p.siteName ?? "—"}<div className="muted small">{p.place}</div></td>
+                    <td>{PERMIT_TYPES[p.type].label}</td><td>{p.siteName ?? "—"}<div className="muted small">{whereOf(p)}</div></td>
                     <td className="small nowrap">{spanOf(p)}</td><td>{p.holder?.fullName ?? "—"}</td><td><span className={`pill ${PERMIT_STATUS[p.status][1]}`}>{PERMIT_STATUS[p.status][0]}</span></td>
                   </tr>
                 ))}

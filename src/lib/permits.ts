@@ -20,7 +20,7 @@ export interface PermitRules { maxHours: number; gasMaxAgeMinutes: number; types
 
 export interface Permit {
   id: string; reference: string; type: PermitType; title: string; description: string;
-  siteId: string; siteName: string | null; place: string; startAt: string; endAt: string;
+  siteId: string; siteName: string | null; zoneId?: string | null; zoneName?: string | null; place: string; startAt: string; endAt: string;
   requester: Ref | null; holder: Ref | null; company: string; workers: string[]; isolations: string;
   status: PermitStatus; overdue: boolean; waitingFor: "supervisor" | "hse" | null; supervisor: Ref | null; hse: Ref | null;
   startedAt: string | null; closedAt: string | null; checks: Check[]; closing: Check[];
@@ -38,7 +38,7 @@ export interface PermitDetail extends Permit {
 }
 
 export interface PermitForm {
-  type: PermitType; title: string; description?: string; siteId: string; place: string; startAt: string; endAt: string; holderId?: string;
+  type: PermitType; title: string; description?: string; siteId: string; zoneId?: string; place: string; startAt: string; endAt: string; holderId?: string;
   company?: string; workers: string[]; isolations?: string; extraChecks?: string[];
 }
 

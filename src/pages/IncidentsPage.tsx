@@ -1,7 +1,7 @@
 import { useAuth } from "../auth/AuthContext";
 import { useEffect, useState } from "react";
 import { downloadFile } from "../lib/stats";
-import { sitesApi, type Site } from "../lib/sites";
+import { whereOf, sitesApi, type Site } from "../lib/sites";
 import { Link, useSearchParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
 import {
@@ -30,6 +30,7 @@ export function IncidentsPage() {
   const site = params.get("siteId") ?? "";
   // « mine » = tous les sites où je travaille.
   const siteId = site === "mine" ? "" : site;
+  const zoneId = siteId ? params.get("zoneId") ?? "" : "";
   const mySites = site === "mine" ? "true" : "";
   const { user } = useAuth();
   const page = Number(params.get("page") ?? 1);
@@ -47,7 +48,7 @@ export function IncidentsPage() {
   const exportExcel = async () => {
     setExporting(true);
     try {
-      const p = new URLSearchParams(Object.entries({ status, severity, type, q, siteId, mySites }).filter(([, v]) => v));
+      const p = new URLSearchParams(Object.entries({ status, severity, type, q, siteId, zoneId, mySites }).filter(([, v]) => v));
       await downloadFile(`/incidents/export.xlsx?${p}`, "derricksafe-incidents.xlsx");
     } catch (e) {
       setError((e as Error).message);
@@ -76,14 +77,15 @@ export function IncidentsPage() {
     setLoading(true);
     setError("");
     incidentsApi
-      .list({ status, severity, type, q, siteId, mySites, page, limit: LIMIT })
+      .list({ status, severity, type, q, siteId, zoneId, mySites, page, limit: LIMIT })
       .then((d) => { if (!cancelled) setData(d); })
       .catch((e) => { if (!cancelled) setError(e.message); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [status, severity, type, q, siteId, mySites, page]);
+  }, [status, severity, type, q, siteId, zoneId, mySites, page]);
 
   const pages = data ? Math.max(1, Math.ceil(data.total / LIMIT)) : 1;
+  const zones = sites.find((x) => x.id === siteId)?.zones ?? [];
   const filtered = Boolean(status || severity || type || q || site);
 
   return (
@@ -115,11 +117,17 @@ export function IncidentsPage() {
           <option value="">Tous types</option>
           {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select value={site} onChange={(e) => update({ siteId: e.target.value })} aria-label="Site">
+        <select value={site} onChange={(e) => update({ siteId: e.target.value, zoneId: "" })} aria-label="Site">
           <option value="">Tous sites</option>
           {mine > 0 && <option value="mine">Mes sites ({mine})</option>}
           {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
+        {zones.length > 0 && (
+          <select value={zoneId} onChange={(e) => update({ zoneId: e.target.value })} aria-label="Zone">
+            <option value="">Toutes zones</option>
+            {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
+          </select>
+        )}
         <button className="btn outline export-btn" disabled={exporting} onClick={exportExcel}>
           {exporting ? "Export…" : "Exporter Excel"}
         </button>
@@ -143,7 +151,7 @@ export function IncidentsPage() {
                 <td><Link to={`/incidents/${i.id}`} className="ref">{i.reference}</Link></td>
                 <td>
                   <Link to={`/incidents/${i.id}`} className="title-link">{i.title}</Link>
-                  <div className="muted small">{TYPE_LABELS[i.type]}{i.siteName ? ` · ${i.siteName}` : ""}{i.place ? ` · ${i.place}` : ""}</div>
+                  <div className="muted small">{TYPE_LABELS[i.type]}{i.siteName ? ` · ${i.siteName}` : ""}{whereOf(i) ? ` · ${whereOf(i)}` : ""}</div>
                 </td>
                 <td><SeverityBadge severity={i.severity} /></td>
                 <td><StatusBadge status={i.status as IncidentStatus} /></td>

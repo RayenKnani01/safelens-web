@@ -7,6 +7,7 @@ import {
 } from "../lib/permits";
 import type { Site } from "../lib/sites";
 import { AssigneeOptions } from "./AssigneeOptions";
+import { ZoneSelect } from "./SiteZones";
 import { useSend } from "./FormDialogs";
 import { Modal } from "./Modal";
 import { CheckNotice, localInput } from "./Weather";
@@ -23,7 +24,7 @@ export function PermitFormDialog({ sites, copy, onClose, onDone }: { sites: Site
   const [f, setF] = useState(() => {
     const start = new Date(Math.ceil(Date.now() / 900_000) * 900_000);
     return {
-      title: copy?.title ?? "", description: copy?.description ?? "", siteId: copy?.siteId ?? "", place: copy?.place ?? "", startAt: localInput(start),
+      title: copy?.title ?? "", description: copy?.description ?? "", siteId: copy?.siteId ?? "", zoneId: copy?.zoneId ?? "", place: copy?.place ?? "", startAt: localInput(start),
       endAt: localInput(new Date(start.getTime() + 8 * 3_600_000)), holderId: copy?.holder?.id ?? user!.id, company: copy?.company ?? "",
       workers: (copy?.workers ?? []).join("\n"), isolations: copy?.isolations ?? "",
       extra: (copy?.checks ?? []).filter((c) => c.key.startsWith("extra_")).map((c) => c.text).join("\n"),
@@ -37,6 +38,7 @@ export function PermitFormDialog({ sites, copy, onClose, onDone }: { sites: Site
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const check = useWeatherCheck(type, f.siteId, f.startAt, f.endAt);
   const rule = rules?.types.find((r) => r.type === type);
+  const zones = sites.find((s) => s.id === f.siteId)?.zones ?? [];
   const missing = [
     !type && "le type de travail", f.title.trim().length < 5 && "le travail à faire", !f.siteId && "le site", f.place.trim().length < 2 && "le lieu exact",
     !(f.startAt && f.endAt) && "les horaires", !lines(f.workers).length && "les intervenants", rule?.isolation && !f.isolations.trim() && "les consignations",
@@ -44,7 +46,7 @@ export function PermitFormDialog({ sites, copy, onClose, onDone }: { sites: Site
   const submit = (e: FormEvent) => {
     e.preventDefault();
     void send(() => permitsApi.create({
-      type: type!, title: f.title, description: f.description, siteId: f.siteId, place: f.place, holderId: f.holderId, company: f.company, isolations: f.isolations,
+      type: type!, title: f.title, description: f.description, siteId: f.siteId, zoneId: zones.some((z) => z.id === f.zoneId) ? f.zoneId : undefined, place: f.place, holderId: f.holderId, company: f.company, isolations: f.isolations,
       startAt: new Date(f.startAt).toISOString(), endAt: new Date(f.endAt).toISOString(), workers: lines(f.workers), extraChecks: lines(f.extra),
     }));
   };
@@ -67,7 +69,8 @@ export function PermitFormDialog({ sites, copy, onClose, onDone }: { sites: Site
         )}
         <label>Travail à faire<input value={f.title} onChange={set("title")} maxLength={150} placeholder="Soudure du support de la ligne 6 pouces" /></label>
         <div className="half-fields">
-          <label>Site<select value={f.siteId} onChange={set("siteId")}><option value="">Choisir…</option>{sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+          <label>Site<select value={f.siteId} onChange={(e) => setF({ ...f, siteId: e.target.value, zoneId: "" })}><option value="">Choisir…</option>{sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+          {zones.length > 0 && <ZoneSelect zones={zones} value={zones.some((z) => z.id === f.zoneId) ? f.zoneId : ""} onChange={(zoneId) => setF({ ...f, zoneId })} />}
           <label>Lieu exact<input value={f.place} onChange={set("place")} maxLength={120} placeholder="Rack R-4, près du séparateur S-201" /></label>
           <label>Début<input type="datetime-local" value={f.startAt} onChange={set("startAt")} /></label>
           <label>Fin ({rules?.maxHours ?? 12} h au plus)<input type="datetime-local" value={f.endAt} min={f.startAt} onChange={set("endAt")} /></label>

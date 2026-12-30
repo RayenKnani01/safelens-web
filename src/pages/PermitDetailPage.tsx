@@ -1,3 +1,4 @@
+import { whereOf } from "../lib/sites";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
@@ -97,7 +98,7 @@ export function PermitDetailPage() {
           <section className="card stack">
             <h2>Chantier</h2>
             <dl className="facts">
-              <dt>Site</dt><dd>{p.siteName ?? "—"}</dd><dt>Lieu exact</dt><dd>{p.place}</dd><dt>Horaires</dt><dd>{spanOf(p)}</dd>
+              <dt>Site</dt><dd><Link to={`/sites/${p.siteId}`}>{p.siteName ?? "—"}</Link></dd><dt>Lieu exact</dt><dd>{whereOf(p)}</dd><dt>Horaires</dt><dd>{spanOf(p)}</dd>
               <dt>Responsable</dt><dd>{p.holder?.fullName ?? "—"}</dd><dt>Demandé par</dt><dd>{p.requester?.fullName ?? "—"}</dd>
               {p.company && <><dt>Entreprise</dt><dd>{p.company}</dd></>}
               <dt>Intervenants</dt><dd>{p.workers.join(", ")}</dd>

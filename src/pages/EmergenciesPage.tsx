@@ -11,7 +11,7 @@ function SiteCard({ s, canAct, onEvacuate, onEdit }: { s: SiteReadiness; canAct:
   const all = s.people.length > 0 && ringing === s.people.length;
   return (
     <article className="card emg-site">
-      <h3>{s.siteName}</h3>
+      <h3><Link to={`/sites/${s.siteId}`} className="title-link">{s.siteName}</Link></h3>
       <dl className="facts">
         <dt>Rassemblement</dt><dd>{s.assemblyPoint || <span className="emg-warn">À renseigner</span>}</dd>
         <dt>Poste d'urgence</dt><dd>{s.emergencyPhone || <span className="emg-warn">À renseigner</span>}</dd>
