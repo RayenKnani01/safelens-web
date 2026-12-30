@@ -28,7 +28,7 @@ export function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">S</span> SafeLens</div>
+        <div className="brand"><img src="/logo-white.svg" alt="DerrickSafe" width={1784} height={520} /></div>
         <nav>
           <NavLink to="/" end>Tableau de bord</NavLink>
           <NavLink to="/emergencies">Urgence</NavLink>

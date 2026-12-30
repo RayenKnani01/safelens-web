@@ -38,7 +38,7 @@ function ReplayDialog({ onClose, onDone }: { onClose: () => void; onDone: (n: nu
   return (
     <Modal title="Essayer avec un vrai jour passé" onClose={onClose}>
       <form className="stack" onSubmit={(e: FormEvent) => { e.preventDefault(); void send(() => weatherApi.replay(day)); }}>
-        <p className="muted">Pour voir les alertes hors saison. SafeLens affiche pendant une heure la météo de ce jour-là, et envoie les alertes marquées « ESSAI » aux équipes des sites.</p>
+        <p className="muted">Pour voir les alertes hors saison. DerrickSafe affiche pendant une heure la météo de ce jour-là, et envoie les alertes marquées « ESSAI » aux équipes des sites.</p>
         <div className="choice">{days.map(([d, t]) => <button type="button" key={d} className={day === d ? "on" : ""} onClick={() => setDay(d)}>{t}</button>)}</div>
         <label>Jour<input type="date" min="2023-01-01" max={limit} value={day} onChange={(e) => setDay(e.target.value)} required /></label>
         {error && <div className="alert" role="alert">{error}</div>}
@@ -74,13 +74,13 @@ function HeatPanel() {
         <>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={rows} margin={{ top: 24, right: 8, left: 8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef0f6" />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#5B6488" }} tickLine={false} axisLine={false} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E7EEF0" />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#51686F" }} tickLine={false} axisLine={false} />
               <Tooltip cursor={{ fill: "rgba(109,74,255,.06)" }} content={({ payload }) => {
                 const r = payload?.[0]?.payload as (typeof rows)[number] | undefined;
                 return r ? <div className="wx-tip"><strong>{r.name}</strong><br />{r.incidents} signalement{r.incidents > 1 && "s"} sur {r.days} jour{r.days > 1 && "s"} de site</div> : null;
               }} />
-              <Bar dataKey="rate" fill="#FF6A2B" radius={[8, 8, 0, 0]} maxBarSize={84} isAnimationActive={false}><LabelList dataKey="rate" position="top" formatter={(v: unknown) => num(Number(v))} style={{ fontSize: 13, fontWeight: 700, fill: "#0E1636" }} /></Bar>
+              <Bar dataKey="rate" fill="#FF6B1A" radius={[8, 8, 0, 0]} maxBarSize={84} isAnimationActive={false}><LabelList dataKey="rate" position="top" formatter={(v: unknown) => num(Number(v))} style={{ fontSize: 13, fontWeight: 700, fill: "#0E1636" }} /></Bar>
             </BarChart>
           </ResponsiveContainer>
           <div className="table-wrap"><table>

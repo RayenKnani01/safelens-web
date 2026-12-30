@@ -31,7 +31,7 @@ export function EvacuateDialog({ site, onClose, onDone }: { site: SiteReadiness;
         <p className="muted">{drill ? "Tout le monde reçoit une alerte marquée « Exercice » et répond à l'appel." : "Tout le monde reçoit une alerte d'évacuation et répond à l'appel. Déclenchez aussi l'alarme du site."}</p>
         <label>Danger<select value={kind} onChange={(e) => setKind(e.target.value as DangerKind)}>{Object.entries(DANGERS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label>Précision (facultatif)<input value={message} maxLength={300} onChange={(e) => setMessage(e.target.value)} placeholder="Exemple : fuite près du bac 3, sortir par le nord" /></label>
-        {silent > 0 && <div className="gps-warning">Alertes non activées : {silent} sur {site.people.length}. Ces téléphones ne sonneront pas si SafeLens est fermé.</div>}
+        {silent > 0 && <div className="gps-warning">Alertes non activées : {silent} sur {site.people.length}. Ces téléphones ne sonneront pas si DerrickSafe est fermé.</div>}
         {error && <div className="alert" role="alert">{error}</div>}
         <div className="row-end">
           <button type="button" className="btn outline" onClick={onClose}>Annuler</button>

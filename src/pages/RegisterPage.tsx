@@ -49,7 +49,7 @@ export function RegisterPage() {
   }
   if (options && !options.signup) {
     return (
-      <AuthShell title="Demander un compte" intro="Les demandes de compte sont fermées. Contactez un administrateur SafeLens pour recevoir une invitation.">
+      <AuthShell title="Demander un compte" intro="Les demandes de compte sont fermées. Contactez un administrateur DerrickSafe pour recevoir une invitation.">
         <Link className="btn outline center-text" to="/login">Retour à la connexion</Link>
       </AuthShell>
     );

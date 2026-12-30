@@ -10,7 +10,7 @@ export function EmergencyBanner() {
 
   // L'onglet du navigateur change aussi : l'alerte se voit même depuis une autre page.
   useEffect(() => {
-    const normal = "SafeLens · Back-office HSE";
+    const normal = "DerrickSafe · Back-office HSE";
     document.title = real ? `● ${titleOf(real).toUpperCase()} · ${real.siteName}` : normal;
     return () => { document.title = normal; };
   }, [real]);

@@ -25,7 +25,7 @@ export function InvitationPage() {
   if (role) {
     const web = WEB_ROLES.includes(role);
     return (
-      <AuthShell title="Compte activé" intro={web ? "Votre mot de passe est enregistré." : "Votre mot de passe est enregistré. Connectez-vous dans l'application mobile SafeLens."}>
+      <AuthShell title="Compte activé" intro={web ? "Votre mot de passe est enregistré." : "Votre mot de passe est enregistré. Connectez-vous dans l'application mobile DerrickSafe."}>
         <DoneMark />
         {web && <Link className="btn primary center-text" to="/login" state={{ email }}>Se connecter</Link>}
       </AuthShell>

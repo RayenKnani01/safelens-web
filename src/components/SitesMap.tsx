@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import type { Severity, SiteSummary } from "../lib/incidents";
 import { SITE_KIND_LABELS, type Site } from "../lib/sites";
 
-const SEV_COLOR: Record<Severity, string> = { low: "#12C8A2", medium: "#FFB020", high: "#FF6A2B", critical: "#FF4D5E" };
+const SEV_COLOR: Record<Severity, string> = { low: "#12C8A2", medium: "#FFB020", high: "#FF6B1A", critical: "#FF4D5E" };
 
 /** Carte de la Tunisie : un repère par site, taille = incidents ouverts, couleur = gravité ouverte la plus haute. */
 export function SitesMap({ sites, summary }: { sites: Site[]; summary: SiteSummary[] }) {
@@ -31,7 +31,7 @@ export function SitesMap({ sites, summary }: { sites: Site[]; summary: SiteSumma
       {sites.filter((s) => s.lat != null && s.lng != null).map((s) => {
         const sum = bySite.get(s.id);
         const open = sum?.open ?? 0;
-        const color = sum?.maxOpenSeverity ? SEV_COLOR[sum.maxOpenSeverity] : "#9AA1BE";
+        const color = sum?.maxOpenSeverity ? SEV_COLOR[sum.maxOpenSeverity] : "#8FA3A9";
         const size = open ? Math.min(54, 30 + open * 4) : 22;
         const icon = L.divIcon({
           className: "site-pin",

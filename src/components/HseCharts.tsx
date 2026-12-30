@@ -4,16 +4,16 @@ import {
 import { DETECTION_LABELS, TYPE_LABELS } from "../lib/incidents";
 import type { StatsOverview } from "../lib/stats";
 
-export const SEV_COLORS = { low: "#12C8A2", medium: "#FFB020", high: "#FF6A2B", critical: "#FF4D5E" } as const;
+export const SEV_COLORS = { low: "#12C8A2", medium: "#FFB020", high: "#FF6B1A", critical: "#FF4D5E" } as const;
 const AXIS = { fontSize: 12, fill: "#6b7280" };
-const TIP = { borderRadius: 12, border: "1px solid #e6e8f0", boxShadow: "0 10px 24px rgba(14,22,54,.10)", fontSize: 13 };
+const TIP = { borderRadius: 12, border: "1px solid #DFE8EA", boxShadow: "0 10px 24px rgba(8,46,57,.10)", fontSize: 13 };
 
 /** Incidents par mois, empilés par gravité, avec la courbe des clôtures. */
 export function TrendChart({ data }: { data: StatsOverview["trend"] }) {
   return (
     <ResponsiveContainer width="100%" height={280}>
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef0f6" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E7EEF0" />
         <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
         <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
         <Tooltip contentStyle={TIP} cursor={{ fill: "rgba(109,74,255,.06)" }} />
@@ -22,7 +22,7 @@ export function TrendChart({ data }: { data: StatsOverview["trend"] }) {
         <Bar dataKey="medium" name="Moyenne" stackId="s" fill={SEV_COLORS.medium} />
         <Bar dataKey="high" name="Élevée" stackId="s" fill={SEV_COLORS.high} />
         <Bar dataKey="critical" name="Critique" stackId="s" fill={SEV_COLORS.critical} radius={[6, 6, 0, 0]} />
-        <Line type="monotone" dataKey="closed" name="Clôturés" stroke="#6D4AFF" strokeWidth={2.5} dot={{ r: 3 }} />
+        <Line type="monotone" dataKey="closed" name="Clôturés" stroke="#1B6A7D" strokeWidth={2.5} dot={{ r: 3 }} />
       </ComposedChart>
     </ResponsiveContainer>
   );
@@ -36,7 +36,7 @@ export function TypeChart({ data }: { data: StatsOverview["byType"] }) {
         <XAxis type="number" hide allowDecimals={false} />
         <YAxis type="category" dataKey="name" width={120} tick={AXIS} tickLine={false} axisLine={false} />
         <Tooltip contentStyle={TIP} cursor={{ fill: "rgba(109,74,255,.06)" }} />
-        <Bar dataKey="count" name="Incidents" fill="#6D4AFF" radius={[0, 8, 8, 0]} barSize={18} label={{ position: "right", fontSize: 12, fill: "#374151" }} />
+        <Bar dataKey="count" name="Incidents" fill="#1B6A7D" radius={[0, 8, 8, 0]} barSize={18} label={{ position: "right", fontSize: 12, fill: "#374151" }} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -47,7 +47,7 @@ export function ActionsDonut({ a }: { a: StatsOverview["kpis"]["actions"] }) {
   const data = [
     { name: "En retard", value: a.late, color: SEV_COLORS.critical },
     { name: "À faire", value: Math.max(0, a.open - a.late), color: SEV_COLORS.medium },
-    { name: "À vérifier", value: a.done, color: "#6D4AFF" },
+    { name: "À vérifier", value: a.done, color: "#1B6A7D" },
     { name: "Vérifiées", value: a.verified, color: SEV_COLORS.low },
   ].filter((d) => d.value > 0);
   if (!data.length) return <p className="muted">Aucune action corrective sur la période.</p>;
