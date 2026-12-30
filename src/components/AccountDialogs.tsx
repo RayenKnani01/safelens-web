@@ -240,6 +240,7 @@ export function ManageDialog({ user, self, onClose, onChange, onNotice }: {
         <ConfirmButton label="Déconnecter de tous ses appareils" disabled={busy} onConfirm={() => send(async () => { await usersApi.logout(user.id); onNotice("Appareils déconnectés"); })} />
         {user.totpEnabled && <ConfirmButton label="Téléphone perdu : retirer l'application d'authentification" disabled={busy}
           onConfirm={() => send(async () => { await usersApi.resetTotp(user.id); onChange({ ...user, totpEnabled: false }); onNotice("Application retirée"); })} />}
+        {user.photo && <ConfirmButton label="Retirer sa photo de profil" disabled={busy} onConfirm={() => send(async () => { onChange(await usersApi.removePhoto(user.id)); onNotice("Photo retirée"); })} />}
         {!self && (user.isActive
           ? <ConfirmButton label="Désactiver le compte" disabled={busy} onConfirm={() => send(async () => { onChange(await usersApi.update(user.id, { isActive: false })); onNotice("Compte désactivé"); })} />
           : <button className="btn outline" disabled={busy} onClick={() => send(async () => { onChange(await usersApi.update(user.id, { isActive: true })); onNotice("Compte réactivé"); })}>Réactiver le compte</button>)}

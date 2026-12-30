@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ROLE_LABELS, usersApi } from "../lib/api";
+import { Avatar } from "./Avatar";
 import { EmergencyBanner } from "./EmergencyBanner";
 import { NotificationBell } from "./NotificationBell";
 
@@ -23,7 +24,6 @@ export function Layout() {
   const { pathname } = useLocation();
   const pending = usePending(user?.role === "admin", pathname);
   if (!user) return null;
-  const initials = user.fullName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   return (
     <div className="shell">
@@ -57,7 +57,7 @@ export function Layout() {
                 <strong>{user.fullName}</strong>
                 <span className="badge">{ROLE_LABELS[user.role]}</span>
               </span>
-              <span className="avatar">{initials}</span>
+              <Avatar name={user.fullName} photo={user.photo} />
             </Link>
             <button className="btn ghost" onClick={logout}>Déconnexion</button>
           </div>

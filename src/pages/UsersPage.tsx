@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { ALL_SITES, ApproveDialog, DeleteDialog, EditDialog, InviteCodeDialog, InviteDialog, ManageDialog, RejectDialog, ROLES } from "../components/AccountDialogs";
 import { AccountSettings } from "../components/AccountSettings";
+import { Avatar } from "../components/Avatar";
 import { ConfirmButton } from "../components/Modal";
 import { SitesPicker } from "../components/SitesPicker";
 import { useToast } from "../components/Toast";
@@ -16,7 +17,7 @@ const day = (s: string | null) => (s ? new Date(s).toLocaleDateString("fr-FR", {
 /** Demandes à valider, comptes, invitations et réglages (administrateur). */
 export function UsersPage() {
   const toast = useToast();
-  const { user: me } = useAuth();
+  const { user: me, setUser } = useAuth();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [sites, setSites] = useState<Site[]>([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -34,7 +35,10 @@ export function UsersPage() {
   }, []);
   useEffect(() => { window.dispatchEvent(new Event("safelens:accounts")); }, [users]);
 
-  const put = (u: AdminUser) => setUsers((l) => (l ?? []).some((x) => x.id === u.id) ? l!.map((x) => (x.id === u.id ? u : x)) : [u, ...(l ?? [])]);
+  const put = (u: AdminUser) => {
+    setUsers((l) => (l ?? []).some((x) => x.id === u.id) ? l!.map((x) => (x.id === u.id ? u : x)) : [u, ...(l ?? [])]);
+    if (me && u.id === me.id && u.photo !== me.photo) setUser({ ...me, photo: u.photo }); // la barre du haut suit
+  };
   const act = async (fn: () => Promise<void>) => {
     setError("");
     try { await fn(); return true; } catch (e) { setError((e as Error).message); return false; }
@@ -81,7 +85,7 @@ export function UsersPage() {
               {by(tab).map((u) => (
                 <div key={u.id} className="card request-card">
                   <div className="request-who">
-                    <div className="avatar" aria-hidden="true">{u.fullName[0]?.toUpperCase()}</div>
+                    <Avatar name={u.fullName} photo={u.photo} />
                     <div><strong>{u.fullName}</strong><div className="muted small">{u.email} · adresse vérifiée</div></div>
                   </div>
                   <div className="small">Souhaite être <strong>{ROLE_LABELS[u.role].toLowerCase()}</strong> · {day(u.createdAt)}</div>
@@ -105,7 +109,12 @@ export function UsersPage() {
                   <tbody>
                     {shown("active").map((u) => (
                       <tr key={u.id}>
-                        <td><strong>{u.fullName}</strong><div className="muted small">{u.email}</div></td>
+                        <td>
+                          <div className="request-who">
+                            <Avatar name={u.fullName} photo={u.photo} />
+                            <div><strong>{u.fullName}</strong><div className="muted small">{u.email}</div></div>
+                          </div>
+                        </td>
                         <td>
                           <select aria-label={`Rôle de ${u.fullName}`} value={u.role} disabled={u.id === me?.id} onChange={(e) => update(u, { role: e.target.value as Role })}>
                             {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}

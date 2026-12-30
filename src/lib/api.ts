@@ -14,6 +14,8 @@ export interface User {
   isActive: boolean;
   /** Application d'authentification activée. */
   totpEnabled?: boolean;
+  /** Adresse de la photo de profil ; change avec la photo. */
+  photo?: string | null;
 }
 
 export type AccountStatus = "active" | "pending" | "invited" | "rejected";
@@ -77,7 +79,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   const token = tokenStore.get();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  // Pour un fichier (FormData), le navigateur écrit lui-même le type et sa séparation.
+  if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
 
   let res: Response;
   try {
@@ -136,6 +139,12 @@ export const authApi = {
   logout: () => send<void>("/auth/logout", "POST"),
   me: () => api<User>("/auth/me"),
   updateMe: (body: { fullName?: string; language?: string }) => send<User>("/auth/me", "PATCH", body),
+  setPhoto: (photo: Blob) => {
+    const body = new FormData();
+    body.append("file", photo, "profil.jpg");
+    return api<User>("/auth/me/photo", { method: "POST", body });
+  },
+  removePhoto: () => send<User>("/auth/me/photo", "DELETE"),
   changePassword: (currentPassword: string, newPassword: string) => send<void>("/auth/me/password", "POST", { currentPassword, newPassword }),
   changeEmail: (email: string, password: string) => send<Challenge>("/auth/me/email", "POST", { email, password }),
   verifyEmail: (challengeId: string, code: string) => send<User>("/auth/me/email/verify", "POST", { challengeId, code }),
@@ -170,6 +179,7 @@ export const usersApi = {
   reject: (id: string, reason: string) => send<AdminUser>(`/users/${id}/reject`, "POST", { reason }),
   unlock: (id: string) => send<AdminUser>(`/users/${id}/unlock`, "POST"),
   logout: (id: string) => send<void>(`/users/${id}/logout`, "POST"),
+  removePhoto: (id: string) => send<AdminUser>(`/users/${id}/photo`, "DELETE"),
   resetTotp: (id: string) => send<void>(`/users/${id}/reset-totp`, "POST"),
   /** Ce que la suppression entraîne, à montrer avant de confirmer. */
   departure: (id: string) => api<Departure>(`/users/${id}/departure`),
