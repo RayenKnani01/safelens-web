@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLive } from "../lib/live";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ScoreBadge, ScoreRulesText, ScoreTrend, reasonsOf } from "../components/SiteScore";
@@ -73,6 +74,7 @@ export function SitesPage() {
     incidentsApi.bySite().then(setSummary).catch(() => undefined);
   }, []);
   useEffect(load, [load]);
+  useLive(["sites"], load);
 
   const mine = new Set(user?.siteIds ?? []), q = query.trim().toLowerCase();
   const scoreOf = new Map(scores?.sites.map((s) => [s.siteId, s])), sumOf = new Map(summary.map((s) => [s.siteId, s]));

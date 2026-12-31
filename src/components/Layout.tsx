@@ -1,28 +1,34 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { ROLE_LABELS, usersApi } from "../lib/api";
+import { ACCOUNT_MANAGERS, authApi, ROLE_LABELS, usersApi } from "../lib/api";
+import { useLive, useOnline } from "../lib/live";
 import { Avatar } from "./Avatar";
 import { EmergencyBanner } from "./EmergencyBanner";
 import { NotificationBell } from "./NotificationBell";
 
-/** Demandes de compte en attente, pour l'administrateur (relu à chaque page et après une décision). */
-function usePending(admin: boolean, page: string) {
+/** Demandes de compte que la personne connectée peut valider (relu à chaque page, et en direct). */
+function usePending(manager: boolean, page: string) {
   const [n, setN] = useState(0);
+  const load = () => { usersApi.list().then((l) => setN(l.filter((u) => u.status === "pending").length)).catch(() => undefined); };
   useEffect(() => {
-    if (!admin) return;
-    const load = () => { usersApi.list().then((l) => setN(l.filter((u) => u.status === "pending").length)).catch(() => undefined); };
+    if (!manager) return setN(0);
     load();
     window.addEventListener("safelens:accounts", load);
     return () => window.removeEventListener("safelens:accounts", load);
-  }, [admin, page]);
+  }, [manager, page]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLive(["users"], () => { if (manager) load(); });
   return n;
 }
 
 export function Layout() {
-  const { user, logout } = useAuth();
+  const { user, setUser, logout } = useAuth();
+  const online = useOnline();
   const { pathname } = useLocation();
-  const pending = usePending(user?.role === "admin", pathname);
+  const manager = !!user && ACCOUNT_MANAGERS.includes(user.role);
+  const pending = usePending(manager, pathname);
+  // Mon rôle, mes sites ou ma photo changés ailleurs : les menus suivent.
+  useLive(["me", "users"], () => { authApi.me().then((me) => { if (JSON.stringify(me) !== JSON.stringify(user)) setUser(me); }).catch(() => undefined); });
   if (!user) return null;
 
   return (
@@ -44,13 +50,13 @@ export function Layout() {
           <NavLink to="/assistant">Assistant HSE</NavLink>
           <NavLink to="/monthly">Synthèse mensuelle</NavLink>
           {(user.role === "admin" || user.role === "hse_manager") && <NavLink to="/audit">Journal d'audit</NavLink>}
-          {user.role === "admin" && <NavLink to="/users">Utilisateurs{pending > 0 && <span className="nav-count" title="Demandes à valider">{pending}</span>}</NavLink>}
+          {manager && <NavLink to="/users">Utilisateurs{pending > 0 && <span className="nav-count" title="Demandes à valider">{pending}</span>}</NavLink>}
         </nav>
       </aside>
       {/* data-section choisit la photo du bandeau ; la clé rejoue l’entrée à chaque changement de page. */}
       <div className="main" data-section={pathname.split("/")[1] || "home"}>
         <header className="topbar">
-          <div />
+          <span className={`live-state ${online ? "on" : ""}`} title={online ? "Les pages se mettent à jour toutes seules" : "Nouvel essai automatique ; les pages se relisent moins souvent"}>{online ? "En direct" : "Connexion en cours"}</span>
           <div className="user">
             <NotificationBell />
             <Link to="/account" className="user-link" title="Mon compte">

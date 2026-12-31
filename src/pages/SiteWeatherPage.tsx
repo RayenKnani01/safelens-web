@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLive } from "../lib/live";
 import { Link, useParams } from "react-router-dom";
 import { useToast } from "../components/Toast";
 import { EpisodeCard, RescheduleDialog, RiskList } from "../components/Weather";
@@ -16,6 +17,7 @@ export function SiteWeatherPage() {
 
   const load = useCallback(() => { weatherApi.site(id).then((x) => { setS(x); setError(""); }).catch((e) => setError(e.message)); }, [id]);
   useEffect(() => { setS(null); load(); const t = setInterval(load, 120_000); return () => clearInterval(t); }, [load]);
+  useLive(["weather"], load);
 
   if (!s) return <div className="page"><Link to="/weather" className="back">← Météo des sites</Link>{error ? <div className="alert" role="alert">{error}</div> : <p className="muted">Chargement…</p>}</div>;
 

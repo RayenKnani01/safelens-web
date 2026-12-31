@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { Site } from "../lib/sites";
 
 /** Cases à cocher des sites, avec recherche, limitées au maximum fixé par l'administrateur. */
@@ -36,8 +36,8 @@ export function SiteChecks({ sites, ids, max, onChange }: { sites: Site[]; ids: 
 }
 
 /** Fenêtre « Sites de … » pour un compte existant. */
-export function SitesPicker({ name, sites, value, max, onSave, onClose }: {
-  name: string; sites: Site[]; value: string[]; max: number; onSave: (ids: string[]) => Promise<void>; onClose: () => void;
+export function SitesPicker({ name, sites, value, max, note, onSave, onClose }: {
+  name: string; note?: ReactNode; sites: Site[]; value: string[]; max: number; onSave: (ids: string[]) => Promise<void>; onClose: () => void;
 }) {
   const [ids, setIds] = useState(value);
   const [busy, setBusy] = useState(false);
@@ -51,6 +51,7 @@ export function SitesPicker({ name, sites, value, max, onSave, onClose }: {
           <span className={`pill ${ids.length > max ? "p-late" : "p-done"}`}>{ids.length} / {max}</span>
         </div>
         <SiteChecks sites={sites} ids={ids} max={max} onChange={setIds} />
+        {note}
         <div className="row-end">
           <button className="btn ghost" onClick={onClose}>Annuler</button>
           <button className="btn primary" disabled={busy || ids.length > max} onClick={save}>Enregistrer</button>

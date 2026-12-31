@@ -20,7 +20,7 @@ export interface User {
 
 export type AccountStatus = "active" | "pending" | "invited" | "rejected";
 
-/** Vue de l'administrateur. */
+/** Compte vu par la personne qui le gère. */
 export interface AdminUser extends User {
   status: AccountStatus;
   emailVerified: boolean;
@@ -30,7 +30,14 @@ export interface AdminUser extends User {
   lastLoginAt: string | null;
   /** Fin du blocage après trop d'essais. */
   lockedUntil: string | null;
+  /** Ce que la personne connectée peut faire sur ce compte ; le serveur revérifie. */
+  can: { edit: boolean; email: boolean; disable: boolean; remove: boolean; totp: boolean };
 }
+
+/** Rôles et sites que la personne connectée peut donner ; `sites` null = tous. */
+export interface UserRights { roles: Role[]; sites: string[] | null; maxSitesPerUser: number; mail: AppSettings["mail"] }
+/** Rôles qui gèrent des comptes, chacun en dessous du sien. */
+export const ACCOUNT_MANAGERS: Role[] = ["supervisor", "hse_manager", "admin"];
 
 export const ROLE_LABELS: Record<Role, string> = {
   inspector: "Inspecteur",
@@ -156,7 +163,7 @@ export const authApi = {
   closeOthers: () => send<void>("/auth/me/sessions", "DELETE"),
 };
 
-/** `code` n'est rendu que si l'e-mail ne peut pas partir : l'administrateur le transmet lui-même. */
+/** `code` n'est rendu que si l'e-mail ne peut pas partir : la personne qui invite le transmet elle-même. */
 export interface InviteResult { user: AdminUser; sent: boolean; code: string | null }
 
 /** Ce que laisse une personne dont on supprime le compte. */
@@ -172,6 +179,7 @@ export interface Departure {
 
 export const usersApi = {
   list: () => api<AdminUser[]>("/users"),
+  rights: () => api<UserRights>("/users/rights"),
   update: (id: string, body: Partial<Pick<User, "fullName" | "email" | "language" | "role" | "isActive" | "siteIds">>) => send<AdminUser>(`/users/${id}`, "PATCH", body),
   invite: (body: { fullName: string; email: string; role: Role; siteIds: string[]; language: string }) => send<InviteResult>("/users/invite", "POST", body),
   reinvite: (id: string) => send<InviteResult>(`/users/${id}/invite`, "POST"),
@@ -192,6 +200,10 @@ export interface AppSettings {
   allowedEmailDomains: string[];
   /** Rafales (km/h) qui arrêtent le levage et le travail en hauteur. */
   windLimit: number;
+  /** L'analyse d'un rapport peut faire évacuer un site. */
+  autoEvacuation: boolean;
+  /** Secondes laissées au déclarant pour l'annuler. */
+  autoEvacuationDelay: number;
   /** smtp : envoi réel ; console : codes affichés dans la fenêtre du serveur ; off : fonctions coupées. */
   mail: "smtp" | "console" | "off";
 }

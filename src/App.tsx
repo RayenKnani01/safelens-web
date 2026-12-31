@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
+import { ACCOUNT_MANAGERS } from "./lib/api";
 import { ToastProvider } from "./components/Toast";
 import { AccountPage } from "./pages/AccountPage";
 import { ActionsPage } from "./pages/ActionsPage";
@@ -58,7 +59,7 @@ export default function App() {
             <Route path="monthly" element={<MonthlyPage />} />
             <Route path="account" element={<AccountPage />} />
             <Route path="audit" element={<RequireAuth roles={["admin", "hse_manager"]}><AuditPage /></RequireAuth>} />
-            <Route path="users" element={<RequireAuth roles={["admin"]}><UsersPage /></RequireAuth>} />
+            <Route path="users" element={<RequireAuth roles={ACCOUNT_MANAGERS}><UsersPage /></RequireAuth>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

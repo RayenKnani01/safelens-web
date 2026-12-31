@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { live } from "../lib/live";
 import { ApiError, authApi, deviceStore, setUnauthorizedHandler, tokenStore, WEB_ROLES, type LoginChallenge, type Tokens, type User } from "../lib/api";
 
 interface AuthState {
@@ -35,6 +36,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     authApi.me().then(setUser).catch(forget).finally(() => setLoading(false));
   }, [forget]);
+
+  // Liaison en direct tant que quelqu'un est connecté.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    live.start();
+    return () => live.stop();
+  }, [userId]);
 
   const enter = async (t: Tokens) => {
     tokenStore.set(t.accessToken);

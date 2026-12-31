@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLive } from "../lib/live";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { PermitFormDialog } from "../components/PermitDialogs";
@@ -47,6 +48,7 @@ export function PermitsPage() {
   const load = useCallback(() => { permitsApi.list(tab).then((l) => { setItems(l); setNow(Date.now()); setError(""); }).catch((e) => setError(e.message)); }, [tab]);
   // L'état d'un permis change sans nous : relecture toutes les 30 secondes.
   useEffect(() => { setItems(null); load(); const t = setInterval(load, 30_000); return () => clearInterval(t); }, [load]);
+  useLive(["permits"], load);
   useEffect(() => { sitesApi.list().then(setSites).catch(() => undefined); }, []);
 
   const shown = (items ?? []).filter((p) => !siteId || p.siteId === siteId);

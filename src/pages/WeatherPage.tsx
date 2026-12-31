@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useLive } from "../lib/live";
 import { Link, useNavigate } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { useAuth } from "../auth/AuthContext";
@@ -110,6 +111,7 @@ export function WeatherPage() {
     weatherApi.alerts().then(setSent).catch(() => undefined);
   }, []);
   useEffect(() => { load(); const t = setInterval(load, 120_000); return () => clearInterval(t); }, [load]);
+  useLive(["weather"], load);
 
   // Mes sites d'abord, puis les plus exposés.
   const mine = new Set(user?.siteIds ?? []);

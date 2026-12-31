@@ -5,12 +5,17 @@ import type { Site } from "../lib/sites";
 import { ConfirmButton, CopyBox, Modal } from "./Modal";
 import { SiteChecks } from "./SitesPicker";
 
-export const ROLES = Object.keys(ROLE_LABELS) as Role[];
 /** Ces rôles suivent tous les sites : pas besoin de leur en affecter. */
 export const ALL_SITES: Role[] = ["hse_manager", "viewer", "admin"];
 export const LANGUAGES: [string, string][] = [["fr", "Français"], ["ar", "العربية"], ["en", "English"]];
 
-type Common = { sites: Site[]; max: number; onClose: () => void };
+/** `sites` et `roles` : ce que la personne connectée peut donner. */
+type Common = { roles: Role[]; sites: Site[]; max: number; onClose: () => void };
+
+/** Sites de cette personne que je ne gère pas : ils restent tels quels. */
+export const keptSites = (user: AdminUser, sites: Site[], all: Site[]) => (sites.length === all.length ? [] : all.filter((s) => user.siteIds.includes(s.id) && !sites.some((x) => x.id === s.id)));
+export const KeptSites = ({ kept }: { kept: Site[] }) => (kept.length ? <p className="small muted">Travaille aussi sur {kept.map((s) => s.name).join(", ")} : vous ne pouvez pas le changer.</p> : null);
+const onlyOne = (sites: Site[]) => (sites.length === 1 ? [sites[0].id] : []);
 
 function useSend(onClose: () => void) {
   const [busy, setBusy] = useState(false);
@@ -25,14 +30,14 @@ function useSend(onClose: () => void) {
 }
 
 /** Rôle puis sites, pour une invitation ou une demande à valider. */
-function RoleAndSites({ role, setRole, ids, setIds, sites, max }: {
-  role: Role; setRole: (r: Role) => void; ids: string[]; setIds: (ids: string[]) => void; sites: Site[]; max: number;
+function RoleAndSites({ roles, role, setRole, ids, setIds, sites, max }: {
+  roles: Role[];  role: Role; setRole: (r: Role) => void; ids: string[]; setIds: (ids: string[]) => void; sites: Site[]; max: number;
 }) {
   return (
     <>
       <label>
         Rôle
-        <select value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select>
+        <select value={role} disabled={roles.length < 2} onChange={(e) => setRole(e.target.value as Role)}>{roles.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select>
       </label>
       {ALL_SITES.includes(role) ? <p className="small muted">Ce rôle suit tous les sites.</p> : (
         <fieldset className="site-field"><legend>Sites ({ids.length} / {max})</legend><SiteChecks sites={sites} ids={ids} max={max} onChange={setIds} /></fieldset>
@@ -41,14 +46,14 @@ function RoleAndSites({ role, setRole, ids, setIds, sites, max }: {
   );
 }
 
-export function ApproveDialog({ user, sites, max, onClose, onDone }: Common & { user: AdminUser; onDone: (u: AdminUser) => void }) {
+export function ApproveDialog({ user, roles, sites, max, onClose, onDone }: Common & { user: AdminUser; onDone: (u: AdminUser) => void }) {
   const [role, setRole] = useState<Role>(user.role);
-  const [ids, setIds] = useState<string[]>([]);
+  const [ids, setIds] = useState<string[]>(onlyOne(sites));
   const { busy, error, send } = useSend(onClose);
   return (
     <Modal title={`Valider ${user.fullName}`} onClose={onClose}>
       <p className="muted small">{user.email} pourra se connecter tout de suite et recevra un e-mail.</p>
-      <RoleAndSites {...{ role, setRole, ids, setIds, sites, max }} />
+      <RoleAndSites {...{ roles, role, setRole, ids, setIds, sites, max }} />
       {role === "admin" && <p className="alert">Un administrateur peut tout modifier, y compris votre compte.</p>}
       {error && <div className="alert" role="alert">{error}</div>}
       <div className="row-end">
@@ -78,10 +83,10 @@ export function RejectDialog({ user, onClose, onDone }: { user: AdminUser; onClo
   );
 }
 
-export function InviteDialog({ sites, max, onClose, onDone }: Common & { onDone: (r: InviteResult) => void }) {
+export function InviteDialog({ roles, sites, max, onClose, onDone }: Common & { onDone: (r: InviteResult) => void }) {
   const [form, setForm] = useState({ fullName: "", email: "", language: "fr" });
   const [role, setRole] = useState<Role>("inspector");
-  const [ids, setIds] = useState<string[]>([]);
+  const [ids, setIds] = useState<string[]>(onlyOne(sites));
   const { busy, error, send } = useSend(onClose);
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -99,7 +104,7 @@ export function InviteDialog({ sites, max, onClose, onDone }: Common & { onDone:
             <select value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })}>{LANGUAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </label>
         </div>
-        <RoleAndSites {...{ role, setRole, ids, setIds, sites, max }} />
+        <RoleAndSites {...{ roles, role, setRole, ids, setIds, sites, max }} />
         {error && <div className="alert" role="alert">{error}</div>}
         <div className="row-end">
           <button type="button" className="btn ghost" onClick={onClose}>Annuler</button>
@@ -110,7 +115,7 @@ export function InviteDialog({ sites, max, onClose, onDone }: Common & { onDone:
   );
 }
 
-/** L'e-mail ne peut pas partir : l'administrateur transmet le code lui-même. */
+/** L'e-mail ne peut pas partir : la personne qui invite transmet le code elle-même. */
 export function InviteCodeDialog({ result, onClose }: { result: InviteResult; onClose: () => void }) {
   return (
     <Modal title="Code à transmettre" onClose={onClose}>
@@ -123,7 +128,7 @@ export function InviteCodeDialog({ result, onClose }: { result: InviteResult; on
 }
 
 /** Nom, adresse, langue, rôle et sites d'un compte. */
-export function EditDialog({ user, self, sites, max, onClose, onDone }: Common & { user: AdminUser; self: boolean; onDone: (u: AdminUser) => void }) {
+export function EditDialog({ user, self, roles, sites, kept, max, onClose, onDone }: Common & { user: AdminUser; self: boolean; kept: Site[]; onDone: (u: AdminUser) => void }) {
   const [form, setForm] = useState({ fullName: user.fullName, email: user.email, language: user.language });
   const [role, setRole] = useState<Role>(user.role);
   // Un ancien compte peut pointer vers un site désactivé : le serveur le refuserait.
@@ -135,7 +140,7 @@ export function EditDialog({ user, self, sites, max, onClose, onDone }: Common &
     e.preventDefault();
     void send(async () => onDone(await usersApi.update(user.id, {
       fullName: form.fullName.trim(), language: form.language,
-      ...(moved ? { email } : {}), ...(role !== user.role ? { role } : {}), ...(ALL_SITES.includes(role) ? {} : { siteIds: ids }),
+      ...(moved ? { email } : {}), ...(role !== user.role ? { role } : {}), ...(ALL_SITES.includes(role) ? {} : { siteIds: [...kept.map((s) => s.id), ...ids] }),
     })));
   };
   return (
@@ -143,7 +148,7 @@ export function EditDialog({ user, self, sites, max, onClose, onDone }: Common &
       <form className="stack" onSubmit={submit} noValidate>
         <label>Nom complet<input autoFocus maxLength={120} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></label>
         <div className="two-fields">
-          <label>Email<input type="email" maxLength={254} value={form.email} disabled={self} onChange={(e) => { clear(); setForm({ ...form, email: e.target.value }); }} /></label>
+          <label>Email<input type="email" maxLength={254} value={form.email} disabled={self || !user.can.email} onChange={(e) => { clear(); setForm({ ...form, email: e.target.value }); }} /></label>
           <label>
             Langue
             <select value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })}>{LANGUAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
@@ -151,7 +156,9 @@ export function EditDialog({ user, self, sites, max, onClose, onDone }: Common &
         </div>
         {self && <p className="small muted">Votre propre adresse se change dans <Link to="/account" className="link">Mon compte</Link>, avec un code de vérification. Votre rôle ne se change pas ici.</p>}
         {moved && <p className="notice">{user.fullName} se connectera avec <strong>{email || "…"}</strong>. Son mot de passe ne change pas.</p>}
-        {!self && <RoleAndSites {...{ role, setRole, ids, setIds, sites, max }} />}
+        {!self && !user.can.email && <p className="small muted">Seul l'administrateur peut changer l'adresse.</p>}
+        {!self && <RoleAndSites {...{ roles, role, setRole, ids, setIds, sites }} max={max - kept.length} />}
+        <KeptSites kept={kept} />
         {role === "admin" && user.role !== "admin" && <p className="alert">Un administrateur peut tout modifier, y compris votre compte.</p>}
         {error && <div className="alert" role="alert">{error}</div>}
         <div className="row-end keep-visible">
@@ -210,7 +217,7 @@ export function DeleteDialog({ user, onClose, onDone, onChange }: { user: AdminU
       {error && <div className="alert" role="alert">{error}</div>}
       <div className="row-end">
         <button className="btn ghost" onClick={onClose}>Annuler</button>
-        {user.isActive && <button className="btn outline" disabled={busy} title="Le compte reste, mais personne ne peut s'y connecter" onClick={() => send(async () => onChange(await usersApi.update(user.id, { isActive: false })))}>Désactiver plutôt</button>}
+        {user.isActive && user.can.disable && <button className="btn outline" disabled={busy} title="Le compte reste, mais personne ne peut s'y connecter" onClick={() => send(async () => onChange(await usersApi.update(user.id, { isActive: false })))}>Désactiver plutôt</button>}
         {d && !blocked && <ConfirmButton label="Supprimer" confirm="Confirmer la suppression ?" className="btn outline danger-text" disabled={busy || (!!work && !next)}
           onConfirm={() => send(async () => { await usersApi.remove(user.id, next || undefined); onDone(); })} />}
       </div>
@@ -238,10 +245,10 @@ export function ManageDialog({ user, self, onClose, onChange, onNotice }: {
       <div className="stack manage-actions">
         {user.lockedUntil && <button className="btn primary" disabled={busy} onClick={() => send(async () => { onChange(await usersApi.unlock(user.id)); onNotice("Compte débloqué"); })}>Débloquer la connexion</button>}
         <ConfirmButton label="Déconnecter de tous ses appareils" disabled={busy} onConfirm={() => send(async () => { await usersApi.logout(user.id); onNotice("Appareils déconnectés"); })} />
-        {user.totpEnabled && <ConfirmButton label="Téléphone perdu : retirer l'application d'authentification" disabled={busy}
+        {user.totpEnabled && user.can.totp && <ConfirmButton label="Téléphone perdu : retirer l'application d'authentification" disabled={busy}
           onConfirm={() => send(async () => { await usersApi.resetTotp(user.id); onChange({ ...user, totpEnabled: false }); onNotice("Application retirée"); })} />}
         {user.photo && <ConfirmButton label="Retirer sa photo de profil" disabled={busy} onConfirm={() => send(async () => { onChange(await usersApi.removePhoto(user.id)); onNotice("Photo retirée"); })} />}
-        {!self && (user.isActive
+        {!self && user.can.disable && (user.isActive
           ? <ConfirmButton label="Désactiver le compte" disabled={busy} onConfirm={() => send(async () => { onChange(await usersApi.update(user.id, { isActive: false })); onNotice("Compte désactivé"); })} />
           : <button className="btn outline" disabled={busy} onClick={() => send(async () => { onChange(await usersApi.update(user.id, { isActive: true })); onNotice("Compte réactivé"); })}>Réactiver le compte</button>)}
       </div>
