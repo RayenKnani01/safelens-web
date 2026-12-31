@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { imageUrl } from "../lib/blobs";
+import { sameSpot } from "../lib/emergencies";
 import { MARKER_KINDS, sitesApi, ZONE_KINDS, type MarkerKind, type PlanMarker, type SiteDetail } from "../lib/sites";
 import { ConfirmButton } from "./Modal";
 import { useToast } from "./Toast";
@@ -13,7 +14,8 @@ const SIGNS: Record<MarkerKind, string> = {
   shower: "M6 9a6 6 0 0 1 12 0ZM8 13v2M12 13v2M16 13v2M10 18v2M14 18v2",
   stop: "M8.5 4h7L20 8.5v7L15.5 20h-7L4 15.5v-7ZM8.5 12h7",
 };
-export function MarkerSign({ kind }: { kind: MarkerKind }) {
+export function MarkerSign({ kind, barred = false }: { kind: MarkerKind; barred?: boolean }) {
+  if (barred) return <span className="sign red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></span>;
   return (
     <span className={`sign ${MARKER_KINDS[kind].tone}`} aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={kind === "first_aid" ? 4 : 2} strokeLinecap="round" strokeLinejoin="round"><path d={SIGNS[kind]} /></svg>
@@ -39,18 +41,41 @@ const spot = (p: { x: number; y: number }): CSSProperties => ({ left: `${p.x * 1
 const frame = ({ width, height }: { width: number; height: number }): CSSProperties => ({ aspectRatio: `${width} / ${height}`, width: `min(100%, ${((78 * width) / height).toFixed(1)}vh)` });
 
 /** Plan à regarder : les zones par leur nom, les secours par leur signe. */
-export function PlanView({ site, highlight }: { site: SiteDetail; highlight?: MarkerKind }) {
+export function PlanView({ site, highlight, avoid = [], only }: { site: SiteDetail; highlight?: MarkerKind; avoid?: { x: number; y: number }[]; only?: MarkerKind[] }) {
   const { src, failed } = usePlan(site.plan?.url);
   if (!site.plan) return null;
-  const kinds = (Object.keys(MARKER_KINDS) as MarkerKind[]).filter((k) => site.markers.some((m) => m.kind === k));
+  const kinds = (Object.keys(MARKER_KINDS) as MarkerKind[]).filter((k) => (!only || only.includes(k)) && site.markers.some((m) => m.kind === k));
+  const barred = (m: PlanMarker) => m.kind === "exit" && avoid.some((a) => sameSpot(a, m));
   return (
     <div className="stack tight">
       <div className="plan" style={frame(site.plan)}>
         {src ? <img src={src} alt={`Plan de ${site.name}`} /> : <p className="muted">{failed ? "Plan indisponible" : "Chargement du plan…"}</p>}
-        {src && site.zones.filter((z) => z.x !== null).map((z) => <span key={z.id} className="plan-zone" style={spot(z as { x: number; y: number })}>{z.name}</span>)}
-        {src && site.markers.map((m, i) => <span key={i} className={`plan-mark ${highlight === m.kind ? "pulse" : ""}`} style={spot(m)} title={markerName(m)}><MarkerSign kind={m.kind} />{m.label && <em>{m.label}</em>}</span>)}
+        {src && !only && site.zones.filter((z) => z.x !== null).map((z) => <span key={z.id} className="plan-zone" style={spot(z as { x: number; y: number })}>{z.name}</span>)}
+        {src && site.markers.map((m, i) => kinds.includes(m.kind) && <span key={i} className={`plan-mark ${barred(m) ? "barred" : highlight === m.kind ? "pulse" : ""}`} style={spot(m)} title={markerName(m)}><MarkerSign kind={m.kind} barred={barred(m)} />{m.label && <em>{m.label}</em>}</span>)}
       </div>
       {kinds.length > 0 && <div className="plan-legend">{kinds.map((k) => <span key={k}><MarkerSign kind={k} />{MARKER_KINDS[k].label}</span>)}</div>}
+    </div>
+  );
+}
+
+export const exitsOf = (site: SiteDetail | null) => (site?.plan ? site.markers.filter((m) => m.kind === "exit") : []);
+
+/** Barrer les issues trop proches du danger. Toutes sont ouvertes au départ ; il en reste toujours une. */
+export function ExitPicker({ site, avoid, onChange }: { site: SiteDetail; avoid: { x: number; y: number }[]; onChange: (l: { x: number; y: number }[]) => void }) {
+  const exits = exitsOf(site);
+  return (
+    <div className="stack tight">
+      <div className="exits" role="group" aria-label="Issues à éviter">
+        {exits.map((m, i) => {
+          const off = avoid.some((a) => sameSpot(a, m));
+          return (
+            <button type="button" key={i} className={`exit ${off ? "off" : ""}`} aria-pressed={off} title={!off && avoid.length >= exits.length - 1 ? "Il faut laisser au moins une issue" : undefined} disabled={!off && avoid.length >= exits.length - 1} onClick={() => onChange(off ? avoid.filter((a) => !sameSpot(a, m)) : [...avoid, m])}>
+              <MarkerSign kind="exit" barred={off} /><span>{m.label || `Issue ${i + 1}`}</span><small>{off ? "À éviter" : "Ouverte"}</small>
+            </button>
+          );
+        })}
+      </div>
+      <PlanView site={site} avoid={avoid} only={["exit", "assembly"]} highlight="exit" />
     </div>
   );
 }

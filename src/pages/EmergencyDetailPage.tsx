@@ -4,14 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
 import { Link, useParams } from "react-router-dom";
 import { CloseEmergencyDialog } from "../components/EmergencyDialogs";
-import { PlanView } from "../components/SitePlan";
+import { ExitPicker, exitsOf, PlanView } from "../components/SitePlan";
 import { useToast } from "../components/Toast";
-import { answeredOf, DANGERS, emergenciesApi, OUTCOMES, PERSON_STATUS, refreshEmergencies, since, spent, STATUS_ORDER, titleOf, type EmergencyDetail, type PersonStatus } from "../lib/emergencies";
+import { answeredOf, DANGERS, emergenciesApi, OUTCOMES, PERSON_STATUS, refreshEmergencies, sameSpot, since, spent, STATUS_ORDER, titleOf, type EmergencyDetail, type PersonStatus } from "../lib/emergencies";
 import { sitesApi, type SiteDetail } from "../lib/sites";
 
 const EVENTS: Record<string, string> = {
   sos: "a envoyé un SOS", evacuation: "a fait évacuer le site", drill: "a lancé un exercice", safe: "est en sécurité", help: "a besoin d'aide", away: "n'est pas sur le site",
-  details: "a précisé le danger", reminder: "Nouvel appel aux personnes sans réponse", resolved: "a terminé l'alerte", false_alarm: "a signalé une fausse alerte", interrupted: "Exercice arrêté : une vraie alerte a commencé",
+  details: "a précisé le danger", exits: "a changé les issues à prendre", reminder: "Nouvel appel aux personnes sans réponse", resolved: "a terminé l'alerte", false_alarm: "a signalé une fausse alerte", interrupted: "Exercice arrêté : une vraie alerte a commencé",
 };
 const eventText = (e: EmergencyDetail["events"][number]) =>
   e.target ? `${e.by?.fullName} a répondu pour ${e.target.fullName} : ${PERSON_STATUS[e.event as PersonStatus] ?? e.event}`
@@ -29,6 +29,8 @@ export function EmergencyDetailPage() {
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
   const [changing, setChanging] = useState(false);
+  /** Issues barrées à l'écran, pas encore envoyées ; null : rien de changé. */
+  const [avoid, setAvoid] = useState<{ x: number; y: number }[] | null>(null);
   const active = e?.active ?? true;
   const siteId = e?.siteId;
   const [site, setSite] = useState<SiteDetail | null>(null);
@@ -39,7 +41,7 @@ export function EmergencyDetailPage() {
 
   const run = async (fn: () => Promise<EmergencyDetail>, done?: string) => {
     setBusy(true); setError("");
-    try { setE(await fn()); refreshEmergencies(); setChanging(false); if (done) toast(done); } catch (x) { setError((x as Error).message); } finally { setBusy(false); }
+    try { setE(await fn()); refreshEmergencies(); setChanging(false); setAvoid(null); if (done) toast(done); } catch (x) { setError((x as Error).message); } finally { setBusy(false); }
   };
 
   if (!e) return <div className="page">{error ? <div className="alert" role="alert">{error}</div> : <p className="muted">Chargement…</p>}</div>;
@@ -121,7 +123,16 @@ export function EmergencyDetailPage() {
           {(e.assemblyPoint || e.emergencyPhone) && (
             <section className="card"><dl className="facts">{e.assemblyPoint && <><dt>Rassemblement</dt><dd><strong>{e.assemblyPoint}</strong></dd></>}{e.emergencyPhone && <><dt>Poste d'urgence</dt><dd><a href={`tel:${e.emergencyPhone.replace(/[^\d+]/g, "")}`}><strong>{e.emergencyPhone}</strong></a></dd></>}</dl></section>
           )}
-          {site?.plan && <section className="card stack tight"><h2>Plan du site</h2><PlanView site={site} highlight={e.active ? "assembly" : undefined} /></section>}
+          {site?.plan && (e.active && e.evacuate && e.can.lead && exitsOf(site).length > 1 ? (
+            <section className="card stack tight">
+              <h2>Issues à prendre</h2>
+              <p className="muted small">Cliquez sur une issue trop proche du danger, puis prévenez tout le monde : l'alarme sonne de nouveau chez ceux qui n'ont pas répondu.</p>
+              <ExitPicker site={site} avoid={avoid ?? e.avoid} onChange={setAvoid} />
+              {avoid && !(avoid.length === e.avoid.length && avoid.every((a) => e.avoid.some((b) => sameSpot(a, b)))) && (
+                <div className="row-end"><button className="btn ghost" onClick={() => setAvoid(null)}>Annuler</button><button className="btn primary" disabled={busy} onClick={() => run(() => emergenciesApi.exits(e.id, avoid), "Tout le site est prévenu")}>Prévenir tout le monde</button></div>
+              )}
+            </section>
+          ) : <section className="card stack tight"><h2>Plan du site</h2><PlanView site={site} avoid={e.avoid} highlight={e.active ? (e.evacuate ? "exit" : "assembly") : undefined} /></section>)}
           {!e.active && e.comment && <section className="card"><h2>Bilan</h2><p className="prewrap">{e.comment}</p><p className="muted small">{e.closedBy?.fullName}</p></section>}
           <section className="card">
             <h2>Déroulement</h2>
