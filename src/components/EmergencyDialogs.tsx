@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { DANGERS, emergenciesApi, refreshEmergencies, type DangerKind, type Emergency, type EmergencyDetail, type SiteReadiness } from "../lib/emergencies";
+import { sitesApi, type SiteDetail } from "../lib/sites";
 import { Modal } from "./Modal";
+import { ExitPicker, exitsOf } from "./SitePlan";
 
 /** Faire évacuer un site, ou lancer un exercice. */
 export function EvacuateDialog({ site, onClose, onDone }: { site: SiteReadiness; onClose: () => void; onDone: (e: EmergencyDetail) => void }) {
@@ -9,13 +11,17 @@ export function EvacuateDialog({ site, onClose, onDone }: { site: SiteReadiness;
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [detail, setDetail] = useState<SiteDetail | null>(null);
+  const [avoid, setAvoid] = useState<{ x: number; y: number }[]>([]);
+  // Le bouton d'alerte n'attend pas le plan : il arrive ensuite.
+  useEffect(() => { sitesApi.get(site.siteId).then(setDetail).catch(() => undefined); }, [site.siteId]);
   const silent = site.people.filter((p) => !p.reachable).length;
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
     setBusy(true); setError("");
     try {
-      const e = await emergenciesApi.evacuate(site.siteId, drill, kind, message.trim());
+      const e = await emergenciesApi.evacuate(site.siteId, drill, kind, message.trim(), avoid);
       refreshEmergencies();
       onDone(e);
     } catch (e) { setError((e as Error).message); setBusy(false); }
@@ -28,12 +34,16 @@ export function EvacuateDialog({ site, onClose, onDone }: { site: SiteReadiness;
           <button type="button" role="radio" aria-checked={drill} className={drill ? "on" : ""} onClick={() => setDrill(true)}>Exercice</button>
           <button type="button" role="radio" aria-checked={!drill} className={drill ? "" : "on danger"} onClick={() => setDrill(false)}>Vraie évacuation</button>
         </div>
-        <p className="muted">{drill ? "Tout le monde reçoit une alerte marquée « Exercice » et répond à l'appel." : "Tout le monde reçoit une alerte d'évacuation et répond à l'appel. Déclenchez aussi l'alarme du site."}</p>
+        <p className="muted">{drill ? "Sur chaque téléphone où DerrickSafe est ouvert : un signal « Exercice », le plan et les issues." : "Sur chaque téléphone où DerrickSafe est ouvert : l'alarme, le plan et les issues. Déclenchez aussi l'alarme du site."}</p>
         <label>Danger<select value={kind} onChange={(e) => setKind(e.target.value as DangerKind)}>{Object.entries(DANGERS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label>Précision (facultatif)<input value={message} maxLength={300} onChange={(e) => setMessage(e.target.value)} placeholder="Exemple : fuite près du bac 3, sortir par le nord" /></label>
+        {detail && exitsOf(detail).length > 1 && (
+          <div className="stack tight"><strong>Une issue est trop proche du danger ?</strong><p className="muted small">Cliquez dessus : les téléphones ne l'indiqueront à personne.</p><ExitPicker site={detail} avoid={avoid} onChange={setAvoid} /></div>
+        )}
+        {detail && exitsOf(detail).length === 0 && <div className="gps-warning">Ce site n'a pas d'issue de secours sur son plan : les téléphones ne pourront pas montrer par où sortir.</div>}
         {silent > 0 && <div className="gps-warning">Alertes non activées : {silent} sur {site.people.length}. Ces téléphones ne sonneront pas si DerrickSafe est fermé.</div>}
         {error && <div className="alert" role="alert">{error}</div>}
-        <div className="row-end">
+        <div className="row-end stick">
           <button type="button" className="btn outline" onClick={onClose}>Annuler</button>
           <button className={`btn ${drill ? "primary" : "emg-btn"}`} disabled={busy}>{drill ? "Lancer l'exercice" : "Faire évacuer maintenant"}</button>
         </div>
