@@ -1,4 +1,5 @@
 import { useToast } from "../components/Toast";
+import { useLive } from "../lib/live";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/Badges";
@@ -41,6 +42,7 @@ export function IncidentDetailPage() {
   }, [id]);
 
   const refresh = useCallback(() => { incidentsApi.get(id).then(setIncident).catch(() => undefined); }, [id]);
+  useLive(["incidents"], refresh);
 
   const toast = useToast();
   const run = async (to: IncidentStatus, text?: string) => {
@@ -151,6 +153,11 @@ export function IncidentDetailPage() {
               <dt>Météo à ce moment</dt>
               <dd>{num(i.weather.temp)} °C, {i.weather.humidity} % d'humidité, rafales de {Math.round(i.weather.gust)} km/h
                 {HAZARDS.map((z) => ({ z, l: z === "heat" ? i.weather!.heat : z === "wind" ? i.weather!.windLevel : i.weather!.sand })).filter((x) => x.l >= 2).map((x) => <LevelPill key={x.z} level={x.l}>{HAZARD_LABELS[x.z]}</LevelPill>)}</dd>
+            </>}
+            {i.evacuation && ["counting", "started", "cancelled"].includes(i.evacuation.status) && <>
+              <dt>Évacuation automatique</dt>
+              <dd>{i.evacuation.status === "started" ? <>Lancée{i.evacuation.emergencyId && <> · <Link to={`/emergencies/${i.evacuation.emergencyId}`}>voir l'appel</Link></>}</>
+                : i.evacuation.status === "cancelled" ? "Annulée par le déclarant" : "Départ dans quelques secondes"}</dd>
             </>}
             <dt>Position GPS</dt>
             <dd>

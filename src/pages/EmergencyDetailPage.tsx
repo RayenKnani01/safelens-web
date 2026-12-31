@@ -1,4 +1,5 @@
 import L from "leaflet";
+import { useLive } from "../lib/live";
 import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
@@ -13,8 +14,9 @@ const EVENTS: Record<string, string> = {
   sos: "a envoyé un SOS", evacuation: "a fait évacuer le site", drill: "a lancé un exercice", safe: "est en sécurité", help: "a besoin d'aide", away: "n'est pas sur le site",
   details: "a précisé le danger", exits: "a changé les issues à prendre", reminder: "Nouvel appel aux personnes sans réponse", resolved: "a terminé l'alerte", false_alarm: "a signalé une fausse alerte", interrupted: "Exercice arrêté : une vraie alerte a commencé",
 };
+const AUTO = "Évacuation lancée automatiquement après le rapport de";
 const eventText = (e: EmergencyDetail["events"][number]) =>
-  e.target ? `${e.by?.fullName} a répondu pour ${e.target.fullName} : ${PERSON_STATUS[e.event as PersonStatus] ?? e.event}`
+  e.event === "auto" ? `${AUTO} ${e.by?.fullName}` : e.target ? `${e.by?.fullName} a répondu pour ${e.target.fullName} : ${PERSON_STATUS[e.event as PersonStatus] ?? e.event}`
     : !e.by || e.event === "reminder" ? `${EVENTS[e.event] ?? e.event}${e.by ? ` (${e.by.fullName})` : ""}` : `${e.by.fullName} ${EVENTS[e.event] ?? e.event}`;
 
 const pin = (label: string, color: string, pulse = false) =>
@@ -38,6 +40,7 @@ export function EmergencyDetailPage() {
 
   const load = useCallback(() => emergenciesApi.get(id).then((d) => { setE(d); setStale(false); }).catch((x) => { setStale(true); setError((old) => old || x.message); }), [id]);
   useEffect(() => { load(); if (!active) return; const t = setInterval(load, 5000); return () => clearInterval(t); }, [load, active]);
+  useLive(["emergencies"], load);
 
   const run = async (fn: () => Promise<EmergencyDetail>, done?: string) => {
     setBusy(true); setError("");
@@ -58,7 +61,7 @@ export function EmergencyDetailPage() {
         <div>
           <p className="emg-type">{titleOf(e)}{e.active ? "" : ` · ${OUTCOMES[e.outcome].toLowerCase()}`}</p>
           <h1>{e.siteName}</h1>
-          <p>{[e.type === "sos" ? `${e.startedBy?.fullName} a ${e.active ? "besoin d'aide" : "demandé de l'aide"}` : `Lancé par ${e.startedBy?.fullName}`, since(e.startedAt), e.reference].join(" · ")}</p>
+          <p>{[e.type === "sos" ? `${e.startedBy?.fullName} a ${e.active ? "besoin d'aide" : "demandé de l'aide"}` : e.auto ? `Lancée automatiquement après le rapport de ${e.startedBy?.fullName}` : `Lancé par ${e.startedBy?.fullName}`, since(e.startedAt), e.reference].join(" · ")}</p>
           {(e.kind !== "unknown" || e.message) && <p className="emg-danger">{[e.kind !== "unknown" && DANGERS[e.kind], e.message].filter(Boolean).join(" · ")}</p>}
           {e.drill && e.active && <p>Ceci est un exercice.</p>}
         </div>

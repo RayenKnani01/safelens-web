@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLive } from "../lib/live";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { EvacuateDialog, SiteEmergencyDialog } from "../components/EmergencyDialogs";
@@ -48,6 +49,7 @@ export function EmergenciesPage() {
     emergenciesApi.history().then(setHistory).catch((e) => setError(e.message));
   }, []);
   useEffect(load, [load]);
+  useLive(["emergencies"], load);
 
   const q = query.trim().toLowerCase();
   // Les sites où des personnes travaillent d'abord : ce sont ceux qu'on alerte.

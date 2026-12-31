@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLive } from "../lib/live";
 import { useNavigate } from "react-router-dom";
 import { type AppNotification, notificationsApi } from "../lib/actions";
 
@@ -10,7 +11,7 @@ const ago = (s: string) => {
   return h < 24 ? `il y a ${h} h` : new Date(s).toLocaleDateString("fr-FR");
 };
 
-/** Cloche de notifications (rafraîchie toutes les 30 s). */
+/** Cloche de notifications (en direct ; toutes les 30 s si la liaison est coupée). */
 export function NotificationBell() {
   const [data, setData] = useState<{ items: AppNotification[]; unread: number }>({ items: [], unread: 0 });
   const [open, setOpen] = useState(false);
@@ -23,6 +24,7 @@ export function NotificationBell() {
     const t = setInterval(load, 30_000);
     return () => clearInterval(t);
   }, [load]);
+  useLive(["notifications"], load);
   useEffect(() => {
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("mousedown", close);

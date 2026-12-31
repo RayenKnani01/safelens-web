@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLive } from "../lib/live";
 import { Link } from "react-router-dom";
 import { ACTION_STATUS_LABELS, actionsApi, type CorrectiveAction, formatDay } from "../lib/actions";
 
@@ -19,6 +20,7 @@ export function ActionsPage() {
     setItems(null);
     actionsApi.list({ scope: "all", status: status || undefined }).then(setItems).catch((e) => setError(e.message));
   }, [status]);
+  useLive(["actions"], () => { actionsApi.list({ scope: "all", status: status || undefined }).then(setItems).catch(() => undefined); });
 
   return (
     <div className="page">

@@ -46,6 +46,8 @@ export interface Incident {
   canSetZone?: boolean;
   aiDraft?: AiDraft;
   weather?: IncidentWeather | null;
+  /** Évacuation décidée par l'analyse du rapport. */
+  evacuation?: { status: "needs_site" | "counting" | "started" | "cancelled" | "skipped"; siteName: string | null; emergencyId: string | null } | null;
 }
 
 export interface AiDetection { label: string; confidence: number; box?: number[] }

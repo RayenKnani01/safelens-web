@@ -1,4 +1,5 @@
 import { useToast } from "../components/Toast";
+import { useLive } from "../lib/live";
 import { useEffect, useState } from "react";
 import { apiBlobUrl } from "../lib/api";
 import { type Handover, handoversApi } from "../lib/extensions";
@@ -14,6 +15,7 @@ export function HandoversPage() {
     const t = setInterval(load, 15_000); // les notes en cours de traitement se mettent à jour
     return () => clearInterval(t);
   }, []);
+  useLive(["handovers"], load);
 
   return (
     <div className="page">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Role } from "./api";
+import { useLive } from "./live";
 import type { Site } from "./sites";
 
 export type PersonStatus = "help" | "waiting" | "safe" | "away";
@@ -14,6 +15,8 @@ export interface Emergency {
   type: "sos" | "evacuation"; drill: boolean; kind: DangerKind; message: string; active: boolean;
   /** Tout le monde doit sortir ; faux pour un SOS seul. */
   evacuate: boolean;
+  /** Lancée par l'analyse d'un rapport, sans décision d'un responsable. */
+  auto: boolean;
   /** Issues à ne pas prendre. */
   avoid: ExitSpot[];
   startedBy: Ref | null; startedAt: string; position: Position | null;
@@ -70,7 +73,7 @@ export const emergenciesApi = {
   close: (id: string, outcome: "resolved" | "false_alarm", comment: string) => post(`/${id}/close`, { outcome, comment }),
 };
 
-/** Alertes en cours, relues toutes les 10 secondes sur toutes les pages, et tout de suite après une action. */
+/** Alertes en cours, en direct sur toutes les pages ; relues aussi toutes les 10 secondes, au cas où la liaison serait coupée. */
 export function useActiveEmergencies() {
   const [list, setList] = useState<Emergency[]>([]);
   useEffect(() => {
@@ -80,6 +83,7 @@ export function useActiveEmergencies() {
     window.addEventListener("safelens:emergencies", load);
     return () => { clearInterval(t); window.removeEventListener("safelens:emergencies", load); };
   }, []);
+  useLive(["emergencies"], refreshEmergencies);
   return list;
 }
 export const refreshEmergencies = () => window.dispatchEvent(new Event("safelens:emergencies"));

@@ -1,5 +1,6 @@
 import { useAuth } from "../auth/AuthContext";
-import { useEffect, useState } from "react";
+import { useLive } from "../lib/live";
+import { useEffect, useRef, useState } from "react";
 import { downloadFile } from "../lib/stats";
 import { whereOf, sitesApi, type Site } from "../lib/sites";
 import { Link, useSearchParams } from "react-router-dom";
@@ -72,6 +73,12 @@ export function IncidentsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
+  const filters = { status, severity, type, q, siteId, zoneId, mySites, page, limit: LIMIT };
+  const shownFilters = JSON.stringify(filters);
+  const wantedFilters = useRef(shownFilters);
+  wantedFilters.current = shownFilters;
+  /** Relecture discrète : la liste reste à l'écran, et une réponse arrivée après un changement de filtre est ignorée. */
+  useLive(["incidents"], () => { incidentsApi.list(filters).then((d) => { if (wantedFilters.current === shownFilters) setData(d); }).catch(() => undefined); });
   useEffect(() => {
     let cancelled = false;
     setLoading(true);

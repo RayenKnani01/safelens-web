@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLive } from "../lib/live";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { CountUp } from "../components/CountUp";
@@ -26,14 +27,21 @@ export function DashboardPage() {
     statsApi.overview(months, statsSite || undefined).then(setStats).catch((e) => setError(e.message));
   }, [months, statsSite]);
 
-  useEffect(() => {
+  const loadSites = () => {
     Promise.all([sitesApi.list(), incidentsApi.bySite()])
-      .then(([s, sum]) => { setSites(s); setSummary(sum); })
+      .then(([s, sum]) => { setSites(s); setSummary(sum); setError(""); })
       .catch((e) => setError(e.message));
-  }, []);
+  };
+  useEffect(loadSites, []);
+  useLive(["incidents", "actions", "sites"], () => {
+    loadSites();
+    statsApi.overview(months, statsSite || undefined).then(setStats).catch(() => undefined);
+  });
 
   const [weather, setWeather] = useState<Overview | null>(null);
-  useEffect(() => { weatherApi.overview().then(setWeather).catch(() => undefined); }, []);
+  const loadWeather = () => { weatherApi.overview().then(setWeather).catch(() => undefined); };
+  useEffect(loadWeather, []);
+  useLive(["weather"], loadWeather);
   const replay = !!weather?.replay;
   const alerts = (weather?.fresh ? weather.sites : []).filter((s) => s.kind !== "office" && (s.days[0]?.level ?? 0) >= 2).sort((a, b) => b.days[0].level - a.days[0].level);
 

@@ -1,4 +1,5 @@
 import { AssigneeOptions } from "../components/AssigneeOptions";
+import { useLive } from "../lib/live";
 import { useToast } from "../components/Toast";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -28,6 +29,7 @@ export function InspectionsPage() {
 
   const load = () => inspectionsApi.list({ scope: "all", status }).then(setItems).catch((e) => setError(e.message));
   useEffect(() => { setItems(null); load(); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLive(["inspections"], load);
   const loadLists = () => inspectionsApi.checklists(canEdit).then(setLists).catch((e) => setError(e.message));
   useEffect(() => {
     loadLists();
@@ -219,6 +221,7 @@ function SchedulesTab({ canPlan, lists, people, sites, onError }: {
   const [busy, setBusy] = useState(false);
   const load = () => inspectionsApi.schedules().then(setItems).catch((e) => onError(e.message));
   useEffect(() => { if (canPlan) load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useLive(["inspections"], () => { if (canPlan) load(); });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

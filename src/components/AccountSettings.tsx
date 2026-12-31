@@ -8,10 +8,11 @@ const MAIL = {
   off: ["p-late", "Envoi désactivé", "SMTP_USER et SMTP_PASS sont vides : pas de demande de compte, de code ni de mot de passe oublié. Les invitations donnent un code à transmettre."],
 } as const;
 
-/** Qui peut demander un compte, combien de sites par personne, la limite de vent, et l'état des e-mails. */
+/** Qui peut demander un compte, l'évacuation automatique, combien de sites par personne, la limite de vent, et l'état des e-mails. */
 export function AccountSettings({ settings, onChange }: { settings: AppSettings; onChange: (s: AppSettings) => void }) {
   const toast = useToast();
   const [max, setMax] = useState(settings.maxSitesPerUser);
+  const [delay, setDelay] = useState(settings.autoEvacuationDelay);
   const [wind, setWind] = useState(settings.windLimit);
   const [domains, setDomains] = useState(settings.allowedEmailDomains.join(", "));
   const [to, setTo] = useState("");
@@ -42,6 +43,21 @@ export function AccountSettings({ settings, onChange }: { settings: AppSettings;
             <button type="button" className="btn outline" disabled={busy} onClick={() => save({ allowedEmailDomains: domains.split(/[\s,;]+/).filter(Boolean) })}>Enregistrer</button>
           </span>
           <small className="rule">Vide : toutes les adresses sont acceptées.</small>
+        </label>
+      </div>
+      <div className="card stack">
+        <h2>Évacuation automatique</h2>
+        <label className="switch-row">
+          <input type="checkbox" checked={settings.autoEvacuation} disabled={busy} onChange={(e) => save({ autoEvacuation: e.target.checked })} />
+          <span>Évacuer le site quand un rapport montre un danger grave qui s'étend<small className="muted">Feu, fumée, gaz ou fuite critique. Jamais pour un casque manquant, une chute ou un déversement.</small></span>
+        </label>
+        <label>
+          Secondes pour annuler avant le départ
+          <span className="inline-field">
+            <input type="number" min={5} max={60} value={delay} disabled={!settings.autoEvacuation} onChange={(e) => setDelay(Number(e.target.value))} />
+            <button type="button" className="btn outline" disabled={busy || !settings.autoEvacuation || !Number.isInteger(delay) || delay < 5 || delay > 60} onClick={() => save({ autoEvacuationDelay: delay })}>Enregistrer</button>
+          </span>
+          <small className="rule">La personne qui fait le rapport voit le compte à rebours sur son téléphone. S'il se coupe, l'évacuation part quand même.</small>
         </label>
       </div>
       <div className="card stack">

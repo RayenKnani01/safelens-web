@@ -1,4 +1,5 @@
 import { AssigneeOptions } from "./AssigneeOptions";
+import { useLive } from "../lib/live";
 import { useToast } from "./Toast";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
@@ -26,6 +27,7 @@ export function ActionsPanel({ incident, onChange }: { incident: Incident; onCha
     actionsApi.forIncident(incident.id).then(setActions).catch((e) => setError(e.message));
   }, [incident.id]);
   useEffect(load, [load]);
+  useLive(["actions"], load);
   useEffect(() => { if (canAdd) actionsApi.assignees().then(setPeople).catch(() => undefined); }, [canAdd]);
 
   const suggested: string[] = ((incident.aiDraft?.proposal?.actions as string[] | undefined) ?? [])

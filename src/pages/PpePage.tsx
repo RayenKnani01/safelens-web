@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLive } from "../lib/live";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { TextDialog } from "../components/FormDialogs";
@@ -27,6 +28,7 @@ export function PpePage() {
 
   const load = useCallback(() => { ppeApi.overview(siteId).then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message)); }, [siteId]);
   useEffect(() => { load(); const t = setInterval(load, 30_000); return () => clearInterval(t); }, [load]);
+  useLive(["ppe"], load);
   useEffect(() => { ppeApi.catalog().then(setItems).catch(() => undefined); sitesApi.list().then(setSites).catch(() => undefined); }, []);
 
   const mine = sites.filter((s) => manages(user, s.id));

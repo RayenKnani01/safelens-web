@@ -1,4 +1,5 @@
 import { whereOf } from "../lib/sites";
+import { useLive } from "../lib/live";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
@@ -46,6 +47,7 @@ export function PermitDetailPage() {
 
   const load = useCallback(() => { permitsApi.get(id).then((x) => { setP(x); setError(""); }).catch((e) => setError(e.message)); }, [id]);
   useEffect(() => { setP(null); load(); const t = setInterval(load, 20_000); return () => clearInterval(t); }, [load]);
+  useLive(["permits"], load);
 
   if (!p) return <div className="page"><Link to="/permits" className="back">← Permis de travail</Link>{error ? <div className="alert" role="alert">{error}</div> : <p className="muted">Chargement…</p>}</div>;
 

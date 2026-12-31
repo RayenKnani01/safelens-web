@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useLive } from "../lib/live";
 import { Link, useParams } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { SeverityBadge } from "../components/Badges";
@@ -39,6 +40,7 @@ export function SitePage() {
   const [error, setError] = useState("");
   const load = useCallback(() => sitesApi.overview(id).then((d) => { setO(d); setError(""); }).catch((e) => setError(e.message)), [id]);
   useEffect(() => { setO(null); setLaying(false); void load(); ppeApi.catalog().then(setItems).catch(() => undefined); }, [load]);
+  useLive(["sites"], load);
 
   if (!o) return <div className="page"><Link to="/sites" className="back">← Sites</Link>{error ? <div className="alert" role="alert">{error}</div> : <p className="muted">Chargement…</p>}</div>;
   const s = o.site, w = o.weather;
